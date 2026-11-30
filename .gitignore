@@ -29,3 +29,7 @@ Thumbs.db
 # Other
 .vscode/
 *.rsuser
+# Python
+__pycache__/
+.ipynb_checkpoints/
+.venv/
