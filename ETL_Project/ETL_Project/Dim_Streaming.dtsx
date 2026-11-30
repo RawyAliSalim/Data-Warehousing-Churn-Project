@@ -12,8 +12,8 @@
   DTS:ObjectName="Dim_Streaming"
   DTS:PackageType="5"
   DTS:ProtectionLevel="0"
-  DTS:VersionBuild="8"
-  DTS:VersionGUID="{17435A75-B4A9-4134-8ED2-3DC0A9FEDE6F}">
+  DTS:VersionBuild="9"
+  DTS:VersionGUID="{D88B38E6-9D49-4BF4-9F5E-9FB1EF15E41D}">
   <DTS:Property
     DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
@@ -22,7 +22,7 @@
       DTS:CreationName="FLATFILE"
       DTS:DTSID="{A92E7A90-D720-47A6-8DD3-6545B54069D8}"
       DTS:ObjectName="Flat File Connection Manager">
-            <DTS:PropertyExpression
+      <DTS:PropertyExpression
         DTS:Name="ConnectionString">@[$Project::DataFolder] + "\\WA_Fn-UseC_-Telco-Customer-Churn.csv"</DTS:PropertyExpression>
       <DTS:ObjectData>
         <DTS:ConnectionManager
@@ -33,7 +33,7 @@
           DTS:RowDelimiter=""
           DTS:TextQualifier="_x003C_none_x003E_"
           DTS:CodePage="1252"
-          DTS:ConnectionString="Data\WA_Fn-UseC_-Telco-Customer-Churn.csv">
+          DTS:ConnectionString="C:\Users\asus\Documents\BUE Projects\Data mining and Wearhouse\Project\Data-Warehousing-Churn-Project\Data\WA_Fn-UseC_-Telco-Customer-Churn.csv">
           <DTS:FlatFileColumns>
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -233,7 +233,7 @@
       DTS:CreationName="FLATFILE"
       DTS:DTSID="{F7B20C3F-DB44-4956-B120-B5DEE2A2EFF9}"
       DTS:ObjectName="Flat File Connection Manager 1">
-            <DTS:PropertyExpression
+      <DTS:PropertyExpression
         DTS:Name="ConnectionString">@[$Project::DataFolder] + "\\WA_Fn-UseC_-Telco-Customer-Churn.csv"</DTS:PropertyExpression>
       <DTS:ObjectData>
         <DTS:ConnectionManager
@@ -244,7 +244,7 @@
           DTS:RowDelimiter=""
           DTS:TextQualifier="_x003C_none_x003E_"
           DTS:CodePage="1252"
-          DTS:ConnectionString="Data\WA_Fn-UseC_-Telco-Customer-Churn.csv">
+          DTS:ConnectionString="C:\Users\asus\Documents\BUE Projects\Data mining and Wearhouse\Project\Data-Warehousing-Churn-Project\Data\WA_Fn-UseC_-Telco-Customer-Churn.csv">
           <DTS:FlatFileColumns>
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -598,7 +598,7 @@
                       dataType="wstr"
                       errorOrTruncationOperation="Computation"
                       errorRowDisposition="FailComponent"
-                      length="13"
+                      length="20"
                       lineageId="Package\ETL Dim_Streaming\Derived Column.Outputs[Derived Column Output].Columns[Streaming_Package]"
                       name="Streaming_Package"
                       truncationRowDisposition="FailComponent">
@@ -607,13 +607,13 @@
                           containsID="true"
                           dataType="System.String"
                           description="Derived Column Expression"
-                          name="Expression">#{Package\ETL Dim_Streaming\Flat File Source.Outputs[Flat File Source Output].Columns[StreamingTV]} == "Yes" &amp;&amp; #{Package\ETL Dim_Streaming\Flat File Source.Outputs[Flat File Source Output].Columns[StreamingMovies]} == "Yes" ? "tv and movies" : #{Package\ETL Dim_Streaming\Flat File Source.Outputs[Flat File Source Output].Columns[StreamingTV]} == "Yes" ? "tv only" : "movies only"</property>
+                          name="Expression">#{Package\ETL Dim_Streaming\Flat File Source.Outputs[Flat File Source Output].Columns[StreamingTV]} == "Yes" &amp;&amp; #{Package\ETL Dim_Streaming\Flat File Source.Outputs[Flat File Source Output].Columns[StreamingMovies]} == "Yes" ? (DT_WSTR,20)"full streaming" : (#{Package\ETL Dim_Streaming\Flat File Source.Outputs[Flat File Source Output].Columns[StreamingTV]} == "Yes" ? (DT_WSTR,20)"tv only" : (DT_WSTR,20)"movies only")</property>
                         <property
                           containsID="true"
                           dataType="System.String"
                           description="Derived Column Friendly Expression"
                           expressionType="Notify"
-                          name="FriendlyExpression">StreamingTV == "Yes" &amp;&amp; StreamingMovies == "Yes" ? "tv and movies" : StreamingTV == "Yes" ? "tv only" : "movies only"</property>
+                          name="FriendlyExpression">StreamingTV == "Yes" &amp;&amp; StreamingMovies == "Yes" ? (DT_WSTR,20)"full streaming" : (StreamingTV == "Yes" ? (DT_WSTR,20)"tv only" : (DT_WSTR,20)"movies only")</property>
                       </properties>
                     </outputColumn>
                   </outputColumns>
@@ -660,7 +660,7 @@
                     <inputColumn
                       refId="Package\ETL Dim_Streaming\Derived Column 1.Inputs[Derived Column Input].Columns[Streaming_Package]"
                       cachedDataType="wstr"
-                      cachedLength="13"
+                      cachedLength="20"
                       cachedName="Streaming_Package"
                       lineageId="Package\ETL Dim_Streaming\Derived Column.Outputs[Derived Column Output].Columns[Streaming_Package]" />
                   </inputColumns>
@@ -680,7 +680,7 @@
                       dataType="wstr"
                       errorOrTruncationOperation="Computation"
                       errorRowDisposition="FailComponent"
-                      length="13"
+                      length="20"
                       lineageId="Package\ETL Dim_Streaming\Derived Column 1.Outputs[Derived Column Output].Columns[Package_Name]"
                       name="Package_Name"
                       truncationRowDisposition="FailComponent">
@@ -689,13 +689,13 @@
                           containsID="true"
                           dataType="System.String"
                           description="Derived Column Expression"
-                          name="Expression">[UPPER]([SUBSTRING](#{Package\ETL Dim_Streaming\Derived Column.Outputs[Derived Column Output].Columns[Streaming_Package]},1,1)) + [SUBSTRING](#{Package\ETL Dim_Streaming\Derived Column.Outputs[Derived Column Output].Columns[Streaming_Package]},2,[LEN](#{Package\ETL Dim_Streaming\Derived Column.Outputs[Derived Column Output].Columns[Streaming_Package]}))</property>
+                          name="Expression">#{Package\ETL Dim_Streaming\Derived Column.Outputs[Derived Column Output].Columns[Streaming_Package]} == "full streaming" ? (DT_WSTR,20)"Full Streaming" : (#{Package\ETL Dim_Streaming\Derived Column.Outputs[Derived Column Output].Columns[Streaming_Package]} == "tv only" ? (DT_WSTR,20)"TV Only" : (DT_WSTR,20)"Movies Only")</property>
                         <property
                           containsID="true"
                           dataType="System.String"
                           description="Derived Column Friendly Expression"
                           expressionType="Notify"
-                          name="FriendlyExpression">UPPER(SUBSTRING(Streaming_Package,1,1)) + SUBSTRING(Streaming_Package,2,LEN(Streaming_Package))</property>
+                          name="FriendlyExpression">Streaming_Package == "full streaming" ? (DT_WSTR,20)"Full Streaming" : (Streaming_Package == "tv only" ? (DT_WSTR,20)"TV Only" : (DT_WSTR,20)"Movies Only")</property>
                       </properties>
                     </outputColumn>
                     <outputColumn
@@ -703,7 +703,7 @@
                       dataType="wstr"
                       errorOrTruncationOperation="Computation"
                       errorRowDisposition="FailComponent"
-                      length="13"
+                      length="20"
                       lineageId="Package\ETL Dim_Streaming\Derived Column 1.Outputs[Derived Column Output].Columns[Package_Code]"
                       name="Package_Code"
                       truncationRowDisposition="FailComponent">
@@ -712,13 +712,13 @@
                           containsID="true"
                           dataType="System.String"
                           description="Derived Column Expression"
-                          name="Expression">[REPLACE](#{Package\ETL Dim_Streaming\Derived Column.Outputs[Derived Column Output].Columns[Streaming_Package]}," ","_")</property>
+                          name="Expression">#{Package\ETL Dim_Streaming\Derived Column.Outputs[Derived Column Output].Columns[Streaming_Package]} == "full streaming" ? (DT_WSTR,20)"Full_Streaming" : (#{Package\ETL Dim_Streaming\Derived Column.Outputs[Derived Column Output].Columns[Streaming_Package]} == "tv only" ? (DT_WSTR,20)"TV_Only" : (DT_WSTR,20)"Movies_Only")</property>
                         <property
                           containsID="true"
                           dataType="System.String"
                           description="Derived Column Friendly Expression"
                           expressionType="Notify"
-                          name="FriendlyExpression">REPLACE(Streaming_Package," ","_")</property>
+                          name="FriendlyExpression">Streaming_Package == "full streaming" ? (DT_WSTR,20)"Full_Streaming" : (Streaming_Package == "tv only" ? (DT_WSTR,20)"TV_Only" : (DT_WSTR,20)"Movies_Only")</property>
                       </properties>
                     </outputColumn>
                   </outputColumns>
@@ -1637,24 +1637,32 @@
                     <inputColumn
                       refId="Package\ETL Dim_Streaming\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Streaming_Package]"
                       cachedDataType="wstr"
-                      cachedLength="13"
+                      cachedLength="20"
                       cachedName="Streaming_Package"
                       externalMetadataColumnId="Package\ETL Dim_Streaming\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Streaming_Package]"
                       lineageId="Package\ETL Dim_Streaming\Derived Column.Outputs[Derived Column Output].Columns[Streaming_Package]" />
                     <inputColumn
                       refId="Package\ETL Dim_Streaming\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Package_Name]"
                       cachedDataType="wstr"
-                      cachedLength="13"
+                      cachedLength="20"
                       cachedName="Package_Name"
                       externalMetadataColumnId="Package\ETL Dim_Streaming\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Package_Name]"
                       lineageId="Package\ETL Dim_Streaming\Derived Column 1.Outputs[Derived Column Output].Columns[Package_Name]" />
                     <inputColumn
                       refId="Package\ETL Dim_Streaming\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Package_Code]"
                       cachedDataType="wstr"
-                      cachedLength="13"
+                      cachedLength="20"
                       cachedName="Package_Code"
                       externalMetadataColumnId="Package\ETL Dim_Streaming\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Package_Code]"
                       lineageId="Package\ETL Dim_Streaming\Derived Column 1.Outputs[Derived Column Output].Columns[Package_Code]" />
+                    <inputColumn
+                      refId="Package\ETL Dim_Streaming\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Churn ]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="50"
+                      cachedName="Churn "
+                      externalMetadataColumnId="Package\ETL Dim_Streaming\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Churn ]"
+                      lineageId="Package\ETL Dim_Streaming\Flat File Source.Outputs[Flat File Source Output].Columns[Churn ]" />
                   </inputColumns>
                   <externalMetadataColumns
                     isUsed="True">

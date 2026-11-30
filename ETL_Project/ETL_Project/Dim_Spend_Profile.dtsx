@@ -12,8 +12,8 @@
   DTS:ObjectName="Dim_Spend_Profile"
   DTS:PackageType="5"
   DTS:ProtectionLevel="0"
-  DTS:VersionBuild="33"
-  DTS:VersionGUID="{A4D5B5DE-8B92-4048-A5A6-C028C043EF5B}">
+  DTS:VersionBuild="34"
+  DTS:VersionGUID="{E8FA016D-2577-43E7-83A3-68A345681F45}">
   <DTS:Property
     DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
@@ -22,7 +22,7 @@
       DTS:CreationName="FLATFILE"
       DTS:DTSID="{5AD4DABB-787B-4E72-BDAC-E3795E36D5E4}"
       DTS:ObjectName="Flat File Connection Manager">
-            <DTS:PropertyExpression
+      <DTS:PropertyExpression
         DTS:Name="ConnectionString">@[$Project::DataFolder] + "\\customer_churn_dataset-training-master.csv"</DTS:PropertyExpression>
       <DTS:ObjectData>
         <DTS:ConnectionManager
@@ -33,7 +33,7 @@
           DTS:RowDelimiter=""
           DTS:TextQualifier="_x003C_none_x003E_"
           DTS:CodePage="1252"
-          DTS:ConnectionString="Data\customer_churn_dataset-training-master.csv">
+          DTS:ConnectionString="C:\Users\asus\Documents\BUE Projects\Data mining and Wearhouse\Project\Data-Warehousing-Churn-Project\Data\customer_churn_dataset-training-master.csv">
           <DTS:FlatFileColumns>
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -152,7 +152,7 @@
       DTS:CreationName="FLATFILE"
       DTS:DTSID="{C423014D-D4B9-4879-898E-27BB83E89F65}"
       DTS:ObjectName="Flat File Connection Manager 1">
-            <DTS:PropertyExpression
+      <DTS:PropertyExpression
         DTS:Name="ConnectionString">@[$Project::DataFolder] + "\\customer_churn_dataset-training-master.csv"</DTS:PropertyExpression>
       <DTS:ObjectData>
         <DTS:ConnectionManager
@@ -163,7 +163,7 @@
           DTS:RowDelimiter=""
           DTS:TextQualifier="_x003C_none_x003E_"
           DTS:CodePage="1252"
-          DTS:ConnectionString="Data\customer_churn_dataset-training-master.csv">
+          DTS:ConnectionString="C:\Users\asus\Documents\BUE Projects\Data mining and Wearhouse\Project\Data-Warehousing-Churn-Project\Data\customer_churn_dataset-training-master.csv">
           <DTS:FlatFileColumns>
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -405,6 +405,13 @@
                       cachedLength="50"
                       cachedName="Total Spend"
                       lineageId="Package\ETL Dim_Spend_Profile\Flat File Source.Outputs[Flat File Source Output].Columns[Total Spend]" />
+                    <inputColumn
+                      refId="Package\ETL Dim_Spend_Profile\Derived Column.Inputs[Derived Column Input].Columns[Tenure]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="50"
+                      cachedName="Tenure"
+                      lineageId="Package\ETL Dim_Spend_Profile\Flat File Source.Outputs[Flat File Source Output].Columns[Tenure]" />
                   </inputColumns>
                   <externalMetadataColumns />
                 </input>
@@ -418,49 +425,50 @@
                   synchronousInputId="Package\ETL Dim_Spend_Profile\Derived Column.Inputs[Derived Column Input]">
                   <outputColumns>
                     <outputColumn
-                      refId="Package\ETL Dim_Spend_Profile\Derived Column.Outputs[Derived Column Output].Columns[Spend_Whole]"
+                      refId="Package\ETL Dim_Spend_Profile\Derived Column.Outputs[Derived Column Output].Columns[Spend_Band]"
                       dataType="wstr"
                       errorOrTruncationOperation="Computation"
                       errorRowDisposition="FailComponent"
-                      length="50"
-                      lineageId="Package\ETL Dim_Spend_Profile\Derived Column.Outputs[Derived Column Output].Columns[Spend_Whole]"
-                      name="Spend_Whole"
+                      length="10"
+                      lineageId="Package\ETL Dim_Spend_Profile\Derived Column.Outputs[Derived Column Output].Columns[Spend_Band]"
+                      name="Spend_Band"
                       truncationRowDisposition="FailComponent">
                       <properties>
                         <property
                           containsID="true"
                           dataType="System.String"
                           description="Derived Column Expression"
-                          name="Expression">[TOKEN](#{Package\ETL Dim_Spend_Profile\Flat File Source.Outputs[Flat File Source Output].Columns[Total Spend]},".",1)</property>
+                          name="Expression">(DT_R8)#{Package\ETL Dim_Spend_Profile\Flat File Source.Outputs[Flat File Source Output].Columns[Total Spend]} &lt; 300 ? (DT_WSTR,10)"Low" : ((DT_R8)#{Package\ETL Dim_Spend_Profile\Flat File Source.Outputs[Flat File Source Output].Columns[Total Spend]} &lt;= 700 ? (DT_WSTR,10)"Medium" : (DT_WSTR,10)"High")</property>
                         <property
                           containsID="true"
                           dataType="System.String"
                           description="Derived Column Friendly Expression"
                           expressionType="Notify"
-                          name="FriendlyExpression">TOKEN([Total Spend],".",1)</property>
+                          name="FriendlyExpression">(DT_R8)[Total Spend] &lt; 300 ? (DT_WSTR,10)"Low" : ((DT_R8)[Total Spend] &lt;= 700 ? (DT_WSTR,10)"Medium" : (DT_WSTR,10)"High")</property>
                       </properties>
                     </outputColumn>
                     <outputColumn
-                      refId="Package\ETL Dim_Spend_Profile\Derived Column.Outputs[Derived Column Output].Columns[Spend_Decimal]"
-                      dataType="wstr"
+                      refId="Package\ETL Dim_Spend_Profile\Derived Column.Outputs[Derived Column Output].Columns[Spend_Per_Month]"
+                      dataType="numeric"
                       errorOrTruncationOperation="Computation"
                       errorRowDisposition="FailComponent"
-                      length="50"
-                      lineageId="Package\ETL Dim_Spend_Profile\Derived Column.Outputs[Derived Column Output].Columns[Spend_Decimal]"
-                      name="Spend_Decimal"
+                      lineageId="Package\ETL Dim_Spend_Profile\Derived Column.Outputs[Derived Column Output].Columns[Spend_Per_Month]"
+                      name="Spend_Per_Month"
+                      precision="10"
+                      scale="2"
                       truncationRowDisposition="FailComponent">
                       <properties>
                         <property
                           containsID="true"
                           dataType="System.String"
                           description="Derived Column Expression"
-                          name="Expression">[TOKENCOUNT](#{Package\ETL Dim_Spend_Profile\Flat File Source.Outputs[Flat File Source Output].Columns[Total Spend]},".") &gt; 1 ? [TOKEN](#{Package\ETL Dim_Spend_Profile\Flat File Source.Outputs[Flat File Source Output].Columns[Total Spend]},".",2) : "0"</property>
+                          name="Expression">(DT_I4)#{Package\ETL Dim_Spend_Profile\Flat File Source.Outputs[Flat File Source Output].Columns[Tenure]} == 0 ? (DT_NUMERIC,10,2)0 : (DT_NUMERIC,10,2)((DT_R8)#{Package\ETL Dim_Spend_Profile\Flat File Source.Outputs[Flat File Source Output].Columns[Total Spend]} / (DT_I4)#{Package\ETL Dim_Spend_Profile\Flat File Source.Outputs[Flat File Source Output].Columns[Tenure]})</property>
                         <property
                           containsID="true"
                           dataType="System.String"
                           description="Derived Column Friendly Expression"
                           expressionType="Notify"
-                          name="FriendlyExpression">TOKENCOUNT([Total Spend],".") &gt; 1 ? TOKEN([Total Spend],".",2) : "0"</property>
+                          name="FriendlyExpression">(DT_I4)Tenure == 0 ? (DT_NUMERIC,10,2)0 : (DT_NUMERIC,10,2)((DT_R8)[Total Spend] / (DT_I4)Tenure)</property>
                       </properties>
                     </outputColumn>
                   </outputColumns>
@@ -1061,19 +1069,20 @@
                       externalMetadataColumnId="Package\ETL Dim_Spend_Profile\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Churn ]"
                       lineageId="Package\ETL Dim_Spend_Profile\Flat File Source.Outputs[Flat File Source Output].Columns[Churn ]" />
                     <inputColumn
-                      refId="Package\ETL Dim_Spend_Profile\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Spend_Whole]"
+                      refId="Package\ETL Dim_Spend_Profile\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Spend_Band]"
                       cachedDataType="wstr"
-                      cachedLength="50"
-                      cachedName="Spend_Whole"
-                      externalMetadataColumnId="Package\ETL Dim_Spend_Profile\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Spend_Whole]"
-                      lineageId="Package\ETL Dim_Spend_Profile\Derived Column.Outputs[Derived Column Output].Columns[Spend_Whole]" />
+                      cachedLength="10"
+                      cachedName="Spend_Band"
+                      externalMetadataColumnId="Package\ETL Dim_Spend_Profile\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Spend_Band]"
+                      lineageId="Package\ETL Dim_Spend_Profile\Derived Column.Outputs[Derived Column Output].Columns[Spend_Band]" />
                     <inputColumn
-                      refId="Package\ETL Dim_Spend_Profile\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Spend_Decimal]"
-                      cachedDataType="wstr"
-                      cachedLength="50"
-                      cachedName="Spend_Decimal"
-                      externalMetadataColumnId="Package\ETL Dim_Spend_Profile\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Spend_Decimal]"
-                      lineageId="Package\ETL Dim_Spend_Profile\Derived Column.Outputs[Derived Column Output].Columns[Spend_Decimal]" />
+                      refId="Package\ETL Dim_Spend_Profile\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Spend_Per_Month]"
+                      cachedDataType="numeric"
+                      cachedName="Spend_Per_Month"
+                      cachedPrecision="10"
+                      cachedScale="2"
+                      externalMetadataColumnId="Package\ETL Dim_Spend_Profile\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Spend_Per_Month]"
+                      lineageId="Package\ETL Dim_Spend_Profile\Derived Column.Outputs[Derived Column Output].Columns[Spend_Per_Month]" />
                   </inputColumns>
                   <externalMetadataColumns
                     isUsed="True">
@@ -1150,15 +1159,16 @@
                       length="50"
                       name="Churn " />
                     <externalMetadataColumn
-                      refId="Package\ETL Dim_Spend_Profile\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Spend_Whole]"
+                      refId="Package\ETL Dim_Spend_Profile\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Spend_Band]"
                       dataType="wstr"
-                      length="50"
-                      name="Spend_Whole" />
+                      length="10"
+                      name="Spend_Band" />
                     <externalMetadataColumn
-                      refId="Package\ETL Dim_Spend_Profile\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Spend_Decimal]"
-                      dataType="wstr"
-                      length="50"
-                      name="Spend_Decimal" />
+                      refId="Package\ETL Dim_Spend_Profile\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Spend_Per_Month]"
+                      dataType="numeric"
+                      name="Spend_Per_Month"
+                      precision="10"
+                      scale="2" />
                   </externalMetadataColumns>
                 </input>
               </inputs>
@@ -1250,6 +1260,30 @@
           Id="Package\ETL Dim_Spend_Profile\Derived Column"
           TopLeft="454,312" />
         <EdgeLayout
+          Id="Package\ETL Dim_Spend_Profile.Paths[Valid]"
+          TopLeft="530.166666666667,248">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,64"
+              Start="0,0"
+              End="0,56.5">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,56.5" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="-46.729921875,22.4453125,22.70234375,9.7490234375"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
           Id="Package\ETL Dim_Spend_Profile.Paths[Flat File Source Output]"
           TopLeft="531.166666666667,133">
           <EdgeLayout.Curve>
@@ -1268,9 +1302,7 @@
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="-30.72357421875,27.12841796875,61.4471484375,11.2431640625"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
         <EdgeLayout
@@ -1292,33 +1324,7 @@
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="-30.5551171875,21.6357421875,61.110234375,11.228515625"
-              RelativePosition="Any" />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
-          Id="Package\ETL Dim_Spend_Profile.Paths[Valid]"
-          TopLeft="530.166666666667,248">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="0,64"
-              Start="0,0"
-              End="0,56.5">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="0,56.5" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="-46.729921875,22.4453125,93.45984375,11.609375"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
       </GraphLayout>

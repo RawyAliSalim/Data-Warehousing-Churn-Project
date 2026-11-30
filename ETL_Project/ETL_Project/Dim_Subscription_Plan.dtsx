@@ -12,8 +12,8 @@
   DTS:ObjectName="Dim_Subscription_Plan"
   DTS:PackageType="5"
   DTS:ProtectionLevel="0"
-  DTS:VersionBuild="10"
-  DTS:VersionGUID="{D9CCD68D-04F0-4811-84A0-CD56F91D4152}">
+  DTS:VersionBuild="12"
+  DTS:VersionGUID="{A2C7A2B8-210F-4FC6-A64D-068C00F89363}">
   <DTS:Property
     DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
@@ -22,7 +22,7 @@
       DTS:CreationName="FLATFILE"
       DTS:DTSID="{226500C6-C179-4B63-9B42-63E09DD359EB}"
       DTS:ObjectName="Flat File Connection Manager">
-            <DTS:PropertyExpression
+      <DTS:PropertyExpression
         DTS:Name="ConnectionString">@[$Project::DataFolder] + "\\customer_churn_dataset-training-master.csv"</DTS:PropertyExpression>
       <DTS:ObjectData>
         <DTS:ConnectionManager
@@ -33,7 +33,7 @@
           DTS:RowDelimiter=""
           DTS:TextQualifier="_x003C_none_x003E_"
           DTS:CodePage="1252"
-          DTS:ConnectionString="Data\customer_churn_dataset-training-master.csv">
+          DTS:ConnectionString="C:\Users\asus\Documents\BUE Projects\Data mining and Wearhouse\Project\Data-Warehousing-Churn-Project\Data\customer_churn_dataset-training-master.csv">
           <DTS:FlatFileColumns>
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -152,7 +152,7 @@
       DTS:CreationName="FLATFILE"
       DTS:DTSID="{00EC0A1E-506D-4B3C-98BB-4D1103569CE2}"
       DTS:ObjectName="Flat File Connection Manager 1">
-            <DTS:PropertyExpression
+      <DTS:PropertyExpression
         DTS:Name="ConnectionString">@[$Project::DataFolder] + "\\customer_churn_dataset-testing-master.csv"</DTS:PropertyExpression>
       <DTS:ObjectData>
         <DTS:ConnectionManager
@@ -163,7 +163,7 @@
           DTS:RowDelimiter=""
           DTS:TextQualifier="_x003C_none_x003E_"
           DTS:CodePage="1252"
-          DTS:ConnectionString="Data\customer_churn_dataset-testing-master.csv">
+          DTS:ConnectionString="C:\Users\asus\Documents\BUE Projects\Data mining and Wearhouse\Project\Data-Warehousing-Churn-Project\Data\customer_churn_dataset-testing-master.csv">
           <DTS:FlatFileColumns>
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -282,7 +282,7 @@
       DTS:CreationName="FLATFILE"
       DTS:DTSID="{CB0E4CF5-8502-4B96-B94E-E75217F8151C}"
       DTS:ObjectName="Flat File Connection Manager 2">
-            <DTS:PropertyExpression
+      <DTS:PropertyExpression
         DTS:Name="ConnectionString">@[$Project::DataFolder] + "\\customer_churn_dataset-training-master.csv"</DTS:PropertyExpression>
       <DTS:ObjectData>
         <DTS:ConnectionManager
@@ -293,7 +293,7 @@
           DTS:RowDelimiter=""
           DTS:TextQualifier="_x003C_none_x003E_"
           DTS:CodePage="1252"
-          DTS:ConnectionString="Data\customer_churn_dataset-training-master.csv">
+          DTS:ConnectionString="C:\Users\asus\Documents\BUE Projects\Data mining and Wearhouse\Project\Data-Warehousing-Churn-Project\Data\customer_churn_dataset-training-master.csv">
           <DTS:FlatFileColumns>
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -412,7 +412,7 @@
       DTS:CreationName="FLATFILE"
       DTS:DTSID="{84CD6F71-8EB9-4E0C-9F61-9225CBF55601}"
       DTS:ObjectName="Flat File Connection Manager 3">
-            <DTS:PropertyExpression
+      <DTS:PropertyExpression
         DTS:Name="ConnectionString">@[$Project::DataFolder] + "\\customer_churn_dataset-testing-master.csv"</DTS:PropertyExpression>
       <DTS:ObjectData>
         <DTS:ConnectionManager
@@ -423,7 +423,7 @@
           DTS:RowDelimiter=""
           DTS:TextQualifier="_x003C_none_x003E_"
           DTS:CodePage="1252"
-          DTS:ConnectionString="Data\customer_churn_dataset-testing-master.csv">
+          DTS:ConnectionString="C:\Users\asus\Documents\BUE Projects\Data mining and Wearhouse\Project\Data-Warehousing-Churn-Project\Data\customer_churn_dataset-testing-master.csv">
           <DTS:FlatFileColumns>
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -574,13 +574,6 @@
                       cachedLength="50"
                       cachedName="CustomerID"
                       lineageId="Package\ETL Dim_Subscription_Plan\Union All.Outputs[Union All Output 1].Columns[CustomerID]" />
-                    <inputColumn
-                      refId="Package\ETL Dim_Subscription_Plan\Conditional Split.Inputs[Conditional Split Input].Columns[Contract Length]"
-                      cachedCodepage="1252"
-                      cachedDataType="str"
-                      cachedLength="50"
-                      cachedName="Contract Length"
-                      lineageId="Package\ETL Dim_Subscription_Plan\Union All.Outputs[Union All Output 1].Columns[Contract Length]" />
                   </inputColumns>
                   <externalMetadataColumns />
                 </input>
@@ -600,13 +593,13 @@
                       containsID="true"
                       dataType="System.String"
                       description="Specifies the expression. This expression version uses lineage identifiers instead of column names."
-                      name="Expression">#{Package\ETL Dim_Subscription_Plan\Union All.Outputs[Union All Output 1].Columns[CustomerID]} != "" &amp;&amp; #{Package\ETL Dim_Subscription_Plan\Union All.Outputs[Union All Output 1].Columns[Contract Length]} != "Monthly"</property>
+                      name="Expression">#{Package\ETL Dim_Subscription_Plan\Union All.Outputs[Union All Output 1].Columns[CustomerID]} != ""</property>
                     <property
                       containsID="true"
                       dataType="System.String"
                       description="Specifies the friendly version of the expression. This expression version uses column names."
                       expressionType="Notify"
-                      name="FriendlyExpression">CustomerID != "" &amp;&amp; [Contract Length] != "Monthly"</property>
+                      name="FriendlyExpression">CustomerID != ""</property>
                     <property
                       dataType="System.Int32"
                       description="Specifies the position of the condition in the list of conditions that the transformation evaluates. The evaluation order is from the lowest to the highest value."
@@ -735,6 +728,28 @@
                           description="Derived Column Friendly Expression"
                           expressionType="Notify"
                           name="FriendlyExpression">REPLACE([Subscription Type] + " " + [Contract Length]," ","_")</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\ETL Dim_Subscription_Plan\Derived Column.Outputs[Derived Column Output].Columns[Is_Long_Term_Contract]"
+                      dataType="bool"
+                      errorOrTruncationOperation="Computation"
+                      errorRowDisposition="FailComponent"
+                      lineageId="Package\ETL Dim_Subscription_Plan\Derived Column.Outputs[Derived Column Output].Columns[Is_Long_Term_Contract]"
+                      name="Is_Long_Term_Contract"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          description="Derived Column Expression"
+                          name="Expression">#{Package\ETL Dim_Subscription_Plan\Union All.Outputs[Union All Output 1].Columns[Contract Length]} != "Monthly"</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          description="Derived Column Friendly Expression"
+                          expressionType="Notify"
+                          name="FriendlyExpression">[Contract Length] != "Monthly"</property>
                       </properties>
                     </outputColumn>
                   </outputColumns>
@@ -947,6 +962,12 @@
                       cachedName="Plan_Code"
                       externalMetadataColumnId="Package\ETL Dim_Subscription_Plan\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Plan_Code]"
                       lineageId="Package\ETL Dim_Subscription_Plan\Derived Column.Outputs[Derived Column Output].Columns[Plan_Code]" />
+                    <inputColumn
+                      refId="Package\ETL Dim_Subscription_Plan\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Is_Long_Term_Contract]"
+                      cachedDataType="bool"
+                      cachedName="Is_Long_Term_Contract"
+                      externalMetadataColumnId="Package\ETL Dim_Subscription_Plan\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Is_Long_Term_Contract]"
+                      lineageId="Package\ETL Dim_Subscription_Plan\Derived Column.Outputs[Derived Column Output].Columns[Is_Long_Term_Contract]" />
                   </inputColumns>
                   <externalMetadataColumns
                     isUsed="True">
@@ -1032,6 +1053,10 @@
                       dataType="wstr"
                       length="101"
                       name="Plan_Code" />
+                    <externalMetadataColumn
+                      refId="Package\ETL Dim_Subscription_Plan\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Is_Long_Term_Contract]"
+                      dataType="bool"
+                      name="Is_Long_Term_Contract" />
                   </externalMetadataColumns>
                 </input>
               </inputs>
@@ -2485,42 +2510,42 @@
         </EdgeLayout>
         <EdgeLayout
           Id="Package\ETL Dim_Subscription_Plan.Paths[Valid]"
-          TopLeft="513.266642808253,448.066663840148">
+          TopLeft="513.166642808253,447.799997173481">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="0,89.2666657566361"
+              EndConnector="0,89.5333324233027"
               Start="0,0"
-              End="0,81.7666657566361">
+              End="0,82.0333324233027">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="0,81.7666657566361" />
+                    End="0,82.0333324233027" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
             <mssgm:EdgeLabel
-              BoundingBox="-11.351171875,36.0088211595681,22.70234375,9.7490234375"
+              BoundingBox="-11.351171875,36.1421544929013,22.70234375,9.7490234375"
               RelativePosition="Any" />
           </EdgeLayout.Labels>
         </EdgeLayout>
         <EdgeLayout
           Id="Package\ETL Dim_Subscription_Plan.Paths[Union All Output 1]"
-          TopLeft="510.483309178966,330.199997993112">
+          TopLeft="510.416642512299,329.933331326445">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="0,76.2666658470366"
+              EndConnector="0,76.5333325137026"
               Start="0,0"
-              End="0,68.7666658470366">
+              End="0,69.0333325137026">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="0,68.7666658470366" />
+                    End="0,69.0333325137026" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>

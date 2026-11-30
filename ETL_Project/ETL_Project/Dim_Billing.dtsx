@@ -12,8 +12,8 @@
   DTS:ObjectName="Package1"
   DTS:PackageType="5"
   DTS:ProtectionLevel="0"
-  DTS:VersionBuild="8"
-  DTS:VersionGUID="{ECC7600A-84C0-457E-8715-BE8D46149D4D}">
+  DTS:VersionBuild="11"
+  DTS:VersionGUID="{505B1BFF-4C42-4934-8F54-CB2DD522BE2F}">
   <DTS:Property
     DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
@@ -22,8 +22,8 @@
       DTS:CreationName="FLATFILE"
       DTS:DTSID="{A166EF7F-64EA-4E23-A92F-3FCA9F444D61}"
       DTS:ObjectName="Flat File Connection Manager">
-            <DTS:PropertyExpression
-        DTS:Name="ConnectionString">@[$Project::DataFolder] + "\WA_Fn-UseC_-Telco-Customer-Churn.csv"</DTS:PropertyExpression>
+      <DTS:PropertyExpression
+        DTS:Name="ConnectionString">@[$Project::DataFolder] + "\\WA_Fn-UseC_-Telco-Customer-Churn.csv"</DTS:PropertyExpression>
       <DTS:ObjectData>
         <DTS:ConnectionManager
           DTS:Format="Delimited"
@@ -33,7 +33,7 @@
           DTS:RowDelimiter=""
           DTS:TextQualifier="_x003C_none_x003E_"
           DTS:CodePage="1252"
-          DTS:ConnectionString="Data\WA_Fn-UseC_-Telco-Customer-Churn.csv">
+          DTS:ConnectionString="C:\Users\asus\Documents\BUE Projects\Data mining and Wearhouse\Project\Data-Warehousing-Churn-Project\Data\WA_Fn-UseC_-Telco-Customer-Churn.csv">
           <DTS:FlatFileColumns>
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -292,52 +292,6 @@
                   synchronousInputId="Package\ETL Dim_Billing\Derived Column.Inputs[Derived Column Input]">
                   <outputColumns>
                     <outputColumn
-                      refId="Package\ETL Dim_Billing\Derived Column.Outputs[Derived Column Output].Columns[Charge_Dollars]"
-                      dataType="wstr"
-                      errorOrTruncationOperation="Computation"
-                      errorRowDisposition="FailComponent"
-                      length="50"
-                      lineageId="Package\ETL Dim_Billing\Derived Column.Outputs[Derived Column Output].Columns[Charge_Dollars]"
-                      name="Charge_Dollars"
-                      truncationRowDisposition="FailComponent">
-                      <properties>
-                        <property
-                          containsID="true"
-                          dataType="System.String"
-                          description="Derived Column Expression"
-                          name="Expression">[TOKEN](#{Package\ETL Dim_Billing\Telco CSV.Outputs[Flat File Source Output].Columns[MonthlyCharges]},".",1)</property>
-                        <property
-                          containsID="true"
-                          dataType="System.String"
-                          description="Derived Column Friendly Expression"
-                          expressionType="Notify"
-                          name="FriendlyExpression">TOKEN(MonthlyCharges,".",1)</property>
-                      </properties>
-                    </outputColumn>
-                    <outputColumn
-                      refId="Package\ETL Dim_Billing\Derived Column.Outputs[Derived Column Output].Columns[Charge_Cents]"
-                      dataType="wstr"
-                      errorOrTruncationOperation="Computation"
-                      errorRowDisposition="FailComponent"
-                      length="50"
-                      lineageId="Package\ETL Dim_Billing\Derived Column.Outputs[Derived Column Output].Columns[Charge_Cents]"
-                      name="Charge_Cents"
-                      truncationRowDisposition="FailComponent">
-                      <properties>
-                        <property
-                          containsID="true"
-                          dataType="System.String"
-                          description="Derived Column Expression"
-                          name="Expression">[TOKENCOUNT](#{Package\ETL Dim_Billing\Telco CSV.Outputs[Flat File Source Output].Columns[MonthlyCharges]},".") &gt; 1 ? [TOKEN](#{Package\ETL Dim_Billing\Telco CSV.Outputs[Flat File Source Output].Columns[MonthlyCharges]},".",2) : "0"</property>
-                        <property
-                          containsID="true"
-                          dataType="System.String"
-                          description="Derived Column Friendly Expression"
-                          expressionType="Notify"
-                          name="FriendlyExpression">TOKENCOUNT(MonthlyCharges,".") &gt; 1 ? TOKEN(MonthlyCharges,".",2) : "0"</property>
-                      </properties>
-                    </outputColumn>
-                    <outputColumn
                       refId="Package\ETL Dim_Billing\Derived Column.Outputs[Derived Column Output].Columns[Contract_Code]"
                       dataType="wstr"
                       errorOrTruncationOperation="Computation"
@@ -381,6 +335,53 @@
                           description="Derived Column Friendly Expression"
                           expressionType="Notify"
                           name="FriendlyExpression">REPLACE(PaymentMethod," ","_")</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\ETL Dim_Billing\Derived Column.Outputs[Derived Column Output].Columns[Monthly_Charges_Num]"
+                      dataType="numeric"
+                      errorOrTruncationOperation="Computation"
+                      errorRowDisposition="FailComponent"
+                      lineageId="Package\ETL Dim_Billing\Derived Column.Outputs[Derived Column Output].Columns[Monthly_Charges_Num]"
+                      name="Monthly_Charges_Num"
+                      precision="10"
+                      scale="2"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          description="Derived Column Expression"
+                          name="Expression">(DT_NUMERIC,10,2)#{Package\ETL Dim_Billing\Telco CSV.Outputs[Flat File Source Output].Columns[MonthlyCharges]}</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          description="Derived Column Friendly Expression"
+                          expressionType="Notify"
+                          name="FriendlyExpression">(DT_NUMERIC,10,2)MonthlyCharges</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\ETL Dim_Billing\Derived Column.Outputs[Derived Column Output].Columns[Charge_Band]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Computation"
+                      errorRowDisposition="FailComponent"
+                      length="10"
+                      lineageId="Package\ETL Dim_Billing\Derived Column.Outputs[Derived Column Output].Columns[Charge_Band]"
+                      name="Charge_Band"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          description="Derived Column Expression"
+                          name="Expression">(DT_R8)#{Package\ETL Dim_Billing\Telco CSV.Outputs[Flat File Source Output].Columns[MonthlyCharges]} &lt; 35 ? (DT_WSTR,10)"Low" : ((DT_R8)#{Package\ETL Dim_Billing\Telco CSV.Outputs[Flat File Source Output].Columns[MonthlyCharges]} &lt; 70 ? (DT_WSTR,10)"Medium" : (DT_WSTR,10)"High")</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          description="Derived Column Friendly Expression"
+                          expressionType="Notify"
+                          name="FriendlyExpression">(DT_R8)MonthlyCharges &lt; 35 ? (DT_WSTR,10)"Low" : ((DT_R8)MonthlyCharges &lt; 70 ? (DT_WSTR,10)"Medium" : (DT_WSTR,10)"High")</property>
                       </properties>
                     </outputColumn>
                   </outputColumns>
@@ -652,20 +653,6 @@
                       externalMetadataColumnId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Churn ]"
                       lineageId="Package\ETL Dim_Billing\Telco CSV.Outputs[Flat File Source Output].Columns[Churn ]" />
                     <inputColumn
-                      refId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Charge_Dollars]"
-                      cachedDataType="wstr"
-                      cachedLength="50"
-                      cachedName="Charge_Dollars"
-                      externalMetadataColumnId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Charge_Dollars]"
-                      lineageId="Package\ETL Dim_Billing\Derived Column.Outputs[Derived Column Output].Columns[Charge_Dollars]" />
-                    <inputColumn
-                      refId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Charge_Cents]"
-                      cachedDataType="wstr"
-                      cachedLength="50"
-                      cachedName="Charge_Cents"
-                      externalMetadataColumnId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Charge_Cents]"
-                      lineageId="Package\ETL Dim_Billing\Derived Column.Outputs[Derived Column Output].Columns[Charge_Cents]" />
-                    <inputColumn
                       refId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Contract_Code]"
                       cachedDataType="wstr"
                       cachedLength="50"
@@ -679,6 +666,21 @@
                       cachedName="Payment_Code"
                       externalMetadataColumnId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Payment_Code]"
                       lineageId="Package\ETL Dim_Billing\Derived Column.Outputs[Derived Column Output].Columns[Payment_Code]" />
+                    <inputColumn
+                      refId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Monthly_Charges_Num]"
+                      cachedDataType="numeric"
+                      cachedName="Monthly_Charges_Num"
+                      cachedPrecision="10"
+                      cachedScale="2"
+                      externalMetadataColumnId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Monthly_Charges_Num]"
+                      lineageId="Package\ETL Dim_Billing\Derived Column.Outputs[Derived Column Output].Columns[Monthly_Charges_Num]" />
+                    <inputColumn
+                      refId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Charge_Band]"
+                      cachedDataType="wstr"
+                      cachedLength="10"
+                      cachedName="Charge_Band"
+                      externalMetadataColumnId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Charge_Band]"
+                      lineageId="Package\ETL Dim_Billing\Derived Column.Outputs[Derived Column Output].Columns[Charge_Band]" />
                   </inputColumns>
                   <externalMetadataColumns
                     isUsed="True">
@@ -809,16 +811,6 @@
                       length="50"
                       name="Churn " />
                     <externalMetadataColumn
-                      refId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Charge_Dollars]"
-                      dataType="wstr"
-                      length="50"
-                      name="Charge_Dollars" />
-                    <externalMetadataColumn
-                      refId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Charge_Cents]"
-                      dataType="wstr"
-                      length="50"
-                      name="Charge_Cents" />
-                    <externalMetadataColumn
                       refId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Contract_Code]"
                       dataType="wstr"
                       length="50"
@@ -828,6 +820,17 @@
                       dataType="wstr"
                       length="50"
                       name="Payment_Code" />
+                    <externalMetadataColumn
+                      refId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Monthly_Charges_Num]"
+                      dataType="numeric"
+                      name="Monthly_Charges_Num"
+                      precision="10"
+                      scale="2" />
+                    <externalMetadataColumn
+                      refId="Package\ETL Dim_Billing\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Charge_Band]"
+                      dataType="wstr"
+                      length="10"
+                      name="Charge_Band" />
                   </externalMetadataColumns>
                 </input>
               </inputs>
@@ -1564,18 +1567,18 @@
           TopLeft="341.249984744937,154.631577249544" />
         <EdgeLayout
           Id="Package\ETL Dim_Billing.Paths[Flat File Source Output]"
-          TopLeft="420.979151174116,80.3245610504214">
+          TopLeft="420.979151174116,80.3245610504215">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="0,74.3070161991228"
+              EndConnector="0,74.3070161991225"
               Start="0,0"
-              End="0,66.8070161991228">
+              End="0,66.8070161991225">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="0,66.8070161991228" />
+                    End="0,66.8070161991225" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>

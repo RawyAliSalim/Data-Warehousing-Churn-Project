@@ -12,8 +12,8 @@
   DTS:ObjectName="Package1"
   DTS:PackageType="5"
   DTS:ProtectionLevel="0"
-  DTS:VersionBuild="6"
-  DTS:VersionGUID="{C12F3A62-7C21-48F8-A8BC-7E40CF8380F5}">
+  DTS:VersionBuild="9"
+  DTS:VersionGUID="{6C2CEDCD-CA00-4D52-8987-7F7F3BA003CB}">
   <DTS:Property
     DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
@@ -22,7 +22,7 @@
       DTS:CreationName="FLATFILE"
       DTS:DTSID="{F870A3BD-F6C8-4CCE-8DAF-D6B186EC838C}"
       DTS:ObjectName="Flat File Connection Manager">
-            <DTS:PropertyExpression
+      <DTS:PropertyExpression
         DTS:Name="ConnectionString">@[$Project::DataFolder] + "\\customer_churn_dataset-testing-master.csv"</DTS:PropertyExpression>
       <DTS:ObjectData>
         <DTS:ConnectionManager
@@ -33,7 +33,7 @@
           DTS:RowDelimiter=""
           DTS:TextQualifier="_x003C_none_x003E_"
           DTS:CodePage="1252"
-          DTS:ConnectionString="Data\customer_churn_dataset-testing-master.csv">
+          DTS:ConnectionString="C:\Users\asus\Documents\BUE Projects\Data mining and Wearhouse\Project\Data-Warehousing-Churn-Project\Data\customer_churn_dataset-testing-master.csv">
           <DTS:FlatFileColumns>
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -371,6 +371,13 @@
                       cachedLength="152"
                       cachedName="Segment"
                       lineageId="Package\Data Flow Task\Derived Column.Outputs[Derived Column Output].Columns[Segment]" />
+                    <inputColumn
+                      refId="Package\Data Flow Task\Derived Column 1.Inputs[Derived Column Input].Columns[Payment Delay]"
+                      cachedCodepage="1252"
+                      cachedDataType="str"
+                      cachedLength="50"
+                      cachedName="Payment Delay"
+                      lineageId="Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output].Columns[Payment Delay]" />
                   </inputColumns>
                   <externalMetadataColumns />
                 </input>
@@ -420,13 +427,36 @@
                           containsID="true"
                           dataType="System.String"
                           description="Derived Column Expression"
-                          name="Expression">[REPLACE](#{Package\Data Flow Task\Derived Column.Outputs[Derived Column Output].Columns[Segment]}," "," ")</property>
+                          name="Expression">[REPLACE](#{Package\Data Flow Task\Derived Column.Outputs[Derived Column Output].Columns[Segment]}," ","_")</property>
                         <property
                           containsID="true"
                           dataType="System.String"
                           description="Derived Column Friendly Expression"
                           expressionType="Notify"
-                          name="FriendlyExpression">REPLACE(Segment," "," ")</property>
+                          name="FriendlyExpression">REPLACE(Segment," ","_")</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn
+                      refId="Package\Data Flow Task\Derived Column 1.Outputs[Derived Column Output].Columns[Delay_Severity]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Computation"
+                      errorRowDisposition="FailComponent"
+                      length="10"
+                      lineageId="Package\Data Flow Task\Derived Column 1.Outputs[Derived Column Output].Columns[Delay_Severity]"
+                      name="Delay_Severity"
+                      truncationRowDisposition="FailComponent">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          description="Derived Column Expression"
+                          name="Expression">(DT_I4)#{Package\Data Flow Task\Flat File Source.Outputs[Flat File Source Output].Columns[Payment Delay]} &gt;= 25 ? (DT_WSTR,10)"Severe" : (DT_WSTR,10)"High"</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          description="Derived Column Friendly Expression"
+                          expressionType="Notify"
+                          name="FriendlyExpression">(DT_I4)[Payment Delay] &gt;= 25 ? (DT_WSTR,10)"Severe" : (DT_WSTR,10)"High"</property>
                       </properties>
                     </outputColumn>
                   </outputColumns>
@@ -1047,6 +1077,13 @@
                       cachedName="Segment_Code"
                       externalMetadataColumnId="Package\Data Flow Task\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Segment_Code]"
                       lineageId="Package\Data Flow Task\Derived Column 1.Outputs[Derived Column Output].Columns[Segment_Code]" />
+                    <inputColumn
+                      refId="Package\Data Flow Task\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[Delay_Severity]"
+                      cachedDataType="wstr"
+                      cachedLength="10"
+                      cachedName="Delay_Severity"
+                      externalMetadataColumnId="Package\Data Flow Task\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Delay_Severity]"
+                      lineageId="Package\Data Flow Task\Derived Column 1.Outputs[Derived Column Output].Columns[Delay_Severity]" />
                   </inputColumns>
                   <externalMetadataColumns
                     isUsed="True">
@@ -1137,6 +1174,11 @@
                       dataType="wstr"
                       length="152"
                       name="Segment_Code" />
+                    <externalMetadataColumn
+                      refId="Package\Data Flow Task\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[Delay_Severity]"
+                      dataType="wstr"
+                      length="10"
+                      name="Delay_Severity" />
                   </externalMetadataColumns>
                 </input>
               </inputs>
@@ -1237,42 +1279,6 @@
           Id="Package\Data Flow Task\Conditional Split"
           TopLeft="684.999969378115,171.052629700823" />
         <EdgeLayout
-          Id="Package\Data Flow Task.Paths[Valid]"
-          TopLeft="763.666636044781,213.71929636749">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="67.4583302879087,60.6491216726306"
-              Start="0,0"
-              End="67.4583302879087,53.1491216726306">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="0,26.3245608363153" />
-                  <mssgle:CubicBezierSegment
-                    Point1="0,26.3245608363153"
-                    Point2="0,30.3245608363153"
-                    Point3="4,30.3245608363153" />
-                  <mssgle:LineSegment
-                    End="63.4583302879087,30.3245608363153" />
-                  <mssgle:CubicBezierSegment
-                    Point1="63.4583302879087,30.3245608363153"
-                    Point2="67.4583302879087,30.3245608363153"
-                    Point3="67.4583302879087,34.3245608363153" />
-                  <mssgle:LineSegment
-                    End="67.4583302879087,53.1491216726306" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="-10.2707567310457,35.3245608363153,87.99984375,11.609375"
-              RelativePosition="Any" />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
           Id="Package\Data Flow Task.Paths[Flat File Source Output]"
           TopLeft="696.708305645114,93.9824555769137">
           <EdgeLayout.Curve>
@@ -1303,9 +1309,7 @@
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="5.59545426233364,43.5350870619548,55.767421875,11.228515625"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
         <EdgeLayout
@@ -1339,9 +1343,7 @@
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="32.9457135334735,23.8421050452955,55.650234375,11.228515625"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
         <EdgeLayout
@@ -1375,8 +1377,42 @@
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package\Data Flow Task.Paths[Valid]"
+          TopLeft="763.666636044782,213.71929636749">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="67.4583302879083,60.6491216726314"
+              Start="0,0"
+              End="67.4583302879083,53.1491216726314">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,26.3245608363157" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,26.3245608363157"
+                    Point2="0,30.3245608363157"
+                    Point3="4,30.3245608363157" />
+                  <mssgle:LineSegment
+                    End="63.4583302879083,30.3245608363157" />
+                  <mssgle:CubicBezierSegment
+                    Point1="63.4583302879083,30.3245608363157"
+                    Point2="67.4583302879083,30.3245608363157"
+                    Point3="67.4583302879083,34.3245608363157" />
+                  <mssgle:LineSegment
+                    End="67.4583302879083,53.1491216726314" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
             <mssgm:EdgeLabel
-              BoundingBox="-1.4292849298442,39.0877186897334,55.650234375,11.228515625"
+              BoundingBox="13.8975245189542,35.3245608363157,39.66328125,16"
               RelativePosition="Any" />
           </EdgeLayout.Labels>
         </EdgeLayout>
