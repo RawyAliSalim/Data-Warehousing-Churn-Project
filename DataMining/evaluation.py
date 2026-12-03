@@ -32,7 +32,7 @@ def classification_metrics(name, model, X_test, y_test) -> dict:
 
 
 def regression_metrics(name, model, X_test, y_test) -> dict:
-    """RMSE and MAE in dollars, plus R²."""
+    """RMSE and MAE in the target's unit (months of tenure), plus R²."""
     y_pred = model.predict(X_test)
     return {
         "Model": name,

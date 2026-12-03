@@ -1,7 +1,7 @@
 """
 Shared pre-processing for Part II Data Mining (Group 7).
 
-Every member imports this module so all 24 algorithms use the same cleaned
+Every member imports this module so all 8 algorithms use the same cleaned
 data, the same encoding and the same train/test split. Do not change the
 settings below on your own branch; agree changes with the group first.
 
@@ -124,14 +124,17 @@ def get_classification_data(scale: bool = True):
 
 
 def get_regression_data(scale: bool = True):
-    """Target = TotalCharges (in dollars). Churn is removed from the inputs.
+    """Target = tenure (months the customer has stayed with the company).
 
-    The target is NOT scaled, so RMSE and MAE stay in dollars.
+    TotalCharges is removed from the inputs because it is almost exactly
+    tenure x MonthlyCharges (correlation 0.9996), so keeping it would leak
+    the answer. Churn is removed because it is the classification target.
+    The target is NOT scaled, so RMSE and MAE stay in months.
     Returns X_train, X_test, y_train, y_test.
     """
     df = get_clean_encoded()
-    X = df.drop(columns=["TotalCharges", "Churn"])
-    y = df["TotalCharges"]
+    X = df.drop(columns=["tenure", "TotalCharges", "Churn"])
+    y = df["tenure"]
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=TEST_SIZE, random_state=RANDOM_STATE)
     if scale:

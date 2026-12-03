@@ -1,49 +1,54 @@
 # Part II – Data Mining (Group 7)
 
-Dataset: `Data/WA_Fn-UseC_-Telco-Customer-Churn.csv` (7,043 rows × 21 columns). This is the Telco file we already used in the DW part.
+Dataset: `Data/WA_Fn-UseC_-Telco-Customer-Churn.csv` (7,043 rows × 21 columns). The module spec says to use the CSV file of the dataset from the Data Warehouse part, and this is the Telco file we loaded there.
+
+## How the work is split (Option A)
+
+The TA's guidance is that each member owns **one category** and implements **two algorithms** in it. We have four members and three categories. Churn is the dataset's target, so **Classification has two members**.
+
+| Member | Category | Algorithm 1 | Algorithm 2 | Notebook |
+|---|---|---|---|---|
+| **Mahmoud Maged** | Classification (Churn) | Decision Tree | Random Forest | `Mahmoud_DM.ipynb` |
+| **Mohamed Essam** | Classification (Churn) | Support Vector Machine (SVM) | Gaussian Naive Bayes | `Mohamed_DM.ipynb` |
+| **Khaled Waleed** | Regression (tenure) | Linear Regression | Support Vector Regression (SVR) | `Khaled_DM.ipynb` |
+| **Rawy Ali Salim** | Clustering | K-Means | Agglomerative (AGNES) | `Rawy_DM.ipynb` |
+
+Don't use an algorithm that belongs to another member.
 
 ## Files in this folder
 
 | File | What it is | Who edits it |
 |---|---|---|
 | `preprocessing.py` | Shared cleaning, encoding, split and scaling. **Everyone imports it.** | Agree with the group before changing anything |
-| `evaluation.py` | Shared metric functions, so all 24 results use the same metrics | Same as above |
-| `Template_DM.ipynb` | Starter notebook with the 3 tasks laid out | Nobody (copy it) |
-| `Rawy_DM.ipynb`, `Mahmoud_DM.ipynb`, … | Your own work | Only you |
+| `evaluation.py` | Shared metric functions, so every result uses the same metrics | Same as above |
+| `Template_DM.ipynb` | Starter notebook (one category, two algorithms) | Nobody (copy it) |
+| `YourName_DM.ipynb` | Your own work | Only you |
 | `requirements.txt` | Python libraries | |
 
 ## 1. Setup (once)
 
 ```powershell
+git clone https://github.com/RawyAliSalim/Data-Warehousing-Churn-Project.git
+cd Data-Warehousing-Churn-Project
 git checkout <your-branch>
 git pull origin main
-```
-```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r DataMining/requirements.txt
-```
-Check it works by running this from the repo folder. It prints the pre-processing summary:
-```powershell
 python DataMining/preprocessing.py
 ```
+The last command prints the pre-processing summary. If it prints `Raw shape: (7043, 21)`, everything works.
 
-## 2. Start your notebook
+## 2. Pre-processing (required by the module spec, already done in `preprocessing.py`)
 
-1. Copy `Template_DM.ipynb` and rename it `YourName_DM.ipynb`, for example `Mahmoud_DM.ipynb`.
-2. Open it from **inside the `DataMining` folder** (VS Code or `jupyter notebook`) so `import preprocessing` works.
-3. Replace `ALGO_A` / `ALGO_B` in each section with your algorithms from the table below.
+| Spec check | Result on our data | What we did |
+|---|---|---|
+| Missing values | 11 blank `TotalCharges`, all with tenure = 0 (not billed yet) | Filled with 0 |
+| Multi-class classification | No. `Churn` is **binary** (26.5% Yes, imbalanced) | `class_weight='balanced'` where supported; F1 as main metric |
+| Categorical attributes | 16 text columns | Yes/No → 1/0; 3+ values → one-hot (`drop_first=True`); `customerID` dropped |
+| Normalization | Ranges differ (tenure 0–72, TotalCharges 0–8,685) | `StandardScaler`, fitted on the training set only |
 
-## 3. Who does what
-
-| Member | Classification | Regression | Clustering |
-|---|---|---|---|
-| **Rawy** | Logistic Regression, K-Nearest Neighbors | Linear Regression, Polynomial Regression | K-Means, Agglomerative |
-| **Mahmoud** | Decision Tree, Random Forest | Ridge, Lasso | DBSCAN, Gaussian Mixture |
-| **Mohamed** | Gaussian Naive Bayes, SVM | Decision Tree Regressor, Random Forest Regressor | Mini-Batch K-Means, BIRCH |
-| **Khaled** | Gradient Boosting, MLP | KNN Regressor, SVR | Mean Shift, Spectral Clustering |
-
-Don't use an algorithm that belongs to another member.
-
-## 4. What the shared code gives you
+## 3. What the shared code gives you
 
 ```python
 from preprocessing import get_classification_data, get_regression_data, get_clustering_data
@@ -52,43 +57,39 @@ from preprocessing import get_classification_data, get_regression_data, get_clus
 X_train, X_test, y_train, y_test = get_classification_data()            # scaled
 X_train, X_test, y_train, y_test = get_classification_data(scale=False) # for tree models
 
-# Regression: target TotalCharges in dollars (Churn removed from inputs)
+# Regression: target tenure in months. TotalCharges and Churn are removed from the inputs.
 X_train, X_test, y_train, y_test = get_regression_data()
 
 # Clustering: all features except Churn, scaled; churn kept aside for profiling
 X, churn, raw = get_clustering_data()
 ```
 
-Pre-processing already done for you:
-- **Missing values:** 11 blank `TotalCharges` (all tenure = 0) are filled with 0.
-- **Categorical:** Yes/No columns become 1/0; columns with 3+ values are one-hot encoded (`drop_first=True`); `customerID` is dropped.
-- **Multi-class:** `Churn` is binary (26.5% Yes), not multi-class. Use `class_weight='balanced'` where your model supports it.
-- **Normalization:** `StandardScaler`, fitted on the training set only.
+**Why tenure is the regression target:** we tested the alternatives. `TotalCharges` is almost exactly `tenure × MonthlyCharges` (correlation 0.9996), so a Random Forest predicts it with R² ≈ 0.999 and learns nothing useful. `MonthlyCharges` is fixed by the services a customer has (R² ≈ 0.999). `tenure` (how long a customer stays) is a meaningful business question and is not trivial to predict.
 
-## 5. Metrics (everyone uses these)
+## 4. Metrics (everyone uses these)
 
 | Task | Main metric | Also report |
 |---|---|---|
 | Classification | **F1 (churn class)** + ROC-AUC | Accuracy, Precision, Recall, confusion matrix |
-| Regression | **RMSE** (dollars) | MAE, R² |
+| Regression | **RMSE** (months) | MAE, R² |
 | Clustering | **Silhouette** | Davies–Bouldin, churn % per cluster |
 
-Use the functions in `evaluation.py`, then paste your final table into the group results sheet.
+Use the functions in `evaluation.py`.
 
-## 6. Your deliverables (per task)
+## 5. Your deliverables
 
-1. Default model vs tuned model (tune 1–2 hyperparameters with `GridSearchCV`, `cv=5`).
+1. Every trial kept in the notebook and logged in the trial table (default model → tuned model with `GridSearchCV`, `cv=5`).
 2. A comparison table for your 2 algorithms.
 3. Plots:
    - Classification: confusion matrices, both ROC curves on one plot, and a metric bar chart.
    - Regression: predicted vs actual, residual plot, and an RMSE/R² bar chart.
-   - Clustering: elbow or silhouette plot, PCA 2-D scatter, and churn % per cluster.
-4. A written comparison: **which is more suitable and why**, linked to the data (imbalance, non-linearity, scaling, cluster shape).
-5. An explanation of each algorithm **in your own words**. Copying from the labs gets zero for that part.
+   - Clustering: elbow and silhouette plots, a dendrogram, a PCA 2-D scatter, and churn % per cluster.
+4. **Critical analysis**: which algorithm is more suitable **and why**, linked to the data (imbalance, non-linearity, scaling, cluster shape), not just the higher score.
+5. An explanation of each algorithm **in your own words**. You must be able to explain it in the discussion.
 
-## 7. Git rules
+## 6. Git rules
 
 - Work only on **your own branch**, and only in **your own notebook**.
 - Before you start each day, run `git pull origin main`.
 - Commit your notebook **with outputs saved** (plots visible), push your branch, then tell Rawy to merge it.
-- Don't commit changes to `preprocessing.py` / `evaluation.py` unless the group agreed. If you need something extra, write it inside your own notebook.
+- Don't commit changes to `preprocessing.py` / `evaluation.py` unless the group agreed.

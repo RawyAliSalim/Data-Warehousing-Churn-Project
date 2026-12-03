@@ -1,0 +1,7 @@
+trial,task,algorithm,params,result,note
+1,Clustering,K-Means + Agglomerative,"all 30 features, k=2..6",best silhouette=0.335 at k=2,k=2 just separates customers without internet
+2,Clustering,K-Means,"4 features, k=2..10, n_init=10","best k=3, silhouette=0.400",k chosen by silhouette; elbow checked visually
+3,Clustering,K-Means,k=3,"silhouette=0.400, DB=0.883",final K-Means model
+4,Clustering,Agglomerative,"ward, 1,000 sample",dendrogram,shows how many large groups exist
+5,Clustering,Agglomerative,"single/complete/average/ward, k=2..6",see tables,compare silhouette AND whether a cluster is tiny
+6,Clustering,Agglomerative,"linkage=average, k=3","silhouette=0.389, DB=0.888",best linkage without tiny clusters
