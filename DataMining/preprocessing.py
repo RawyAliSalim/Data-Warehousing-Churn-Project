@@ -6,18 +6,17 @@ data, the same encoding and the same train/test split. Do not change the
 settings below on your own branch; agree changes with the group first.
 
 Data source: Data/All_Customer.csv, the combined table exported from SSMS
-(Phase 1 staging table stg_Customer_All, no header row). It holds two
-unrelated sources: Dataset 1 (505,207 rows) and Telco (7,043 rows). They
-share almost no attributes, so the models use the Telco customers only;
-see validate_combined() and the README for the checks and the reasons.
+(Phase 1 staging table stg_Customer_All, 512,250 rows, no header row).
+All 512,249 non-empty records are used. They come from two sources:
+Dataset 1 (training + testing files, 505,206 rows) and Telco (7,043 rows).
 
 Usage (from a notebook inside the DataMining folder):
 
-    from preprocessing import (get_classification_data,
-                               get_regression_data,
-                               get_clustering_data)
+    from preprocessing import (get_classification_data, get_regression_data,
+                               get_clustering_data, get_sources)
 
     X_train, X_test, y_train, y_test = get_classification_data()
+    src_test = get_sources().loc[X_test.index]   # source of every test row
 """
 
 from functools import lru_cache
@@ -49,46 +48,41 @@ COMBINED_COLUMNS = [
     "Tenure_Months", "Usage_Frequency", "Support_Calls", "Payment_Delay",
     "Last_Interaction", "Monthly_Charges", "Total_Spend", "Churn"]
 
-# Original source files (the ones loaded into staging in Phase 1)
-TELCO_PATH = DATA_DIR / "WA_Fn-UseC_-Telco-Customer-Churn.csv"
-MASTER_PATHS = {
-    "customer_churn_dataset-training-master.csv":
-        DATA_DIR / "customer_churn_dataset-training-master.csv",
-    "customer_churn_dataset-testing-master.csv":
-        DATA_DIR / "customer_churn_dataset-testing-master.csv"}
+# Original source files (the ones loaded into staging in Phase 1). They are
+# only used to restore Churn (NULL in the export) and to validate the export.
+TELCO_FILE = "WA_Fn-UseC_-Telco-Customer-Churn.csv"
+TRAIN_FILE = "customer_churn_dataset-training-master.csv"
+TEST_FILE = "customer_churn_dataset-testing-master.csv"
+TELCO_PATH = DATA_DIR / TELCO_FILE
+MASTER_PATHS = {TRAIN_FILE: DATA_DIR / TRAIN_FILE, TEST_FILE: DATA_DIR / TEST_FILE}
 TELCO_SOURCE = "Telco Customer Churn"
 
-# Combined (staging) name -> original Telco name
-TELCO_RENAME = {
-    "Customer_ID": "customerID", "Gender": "gender",
-    "Senior_Citizen": "SeniorCitizen", "Partner": "Partner",
-    "Dependents": "Dependents", "Tenure_Months": "tenure",
-    "Phone_Service": "PhoneService", "Internet_Service": "InternetService",
-    "Online_Security": "OnlineSecurity", "Tech_Support": "TechSupport",
-    "Streaming_TV": "StreamingTV", "Contract_Type": "Contract",
-    "Paperless_Billing": "PaperlessBilling", "Payment_Method": "PaymentMethod",
-    "Monthly_Charges": "MonthlyCharges", "Total_Spend": "TotalCharges"}
+# Short names used in every per-source table
+SOURCE_NAMES = {TELCO_FILE: "Telco",
+                TRAIN_FILE: "Dataset 1 (training file)",
+                TEST_FILE: "Dataset 1 (testing file)"}
+SOURCE_ORDER = list(SOURCE_NAMES.values())
 
-# Not usable from the combined export, so taken from the Telco source file by
-# customerID: Churn is NULL in every exported row, and the Phase 1 merge did
-# not carry these four service columns into stg_Customer_All.
-RESTORED_FROM_SOURCE = ["MultipleLines", "OnlineBackup", "DeviceProtection",
-                        "StreamingMovies", "Churn"]
+# The two sources name contract lengths differently; both become months
+CONTRACT_MONTHS = {"Monthly": 1, "Month-to-month": 1, "Quarterly": 3,
+                   "Annual": 12, "One year": 12, "Two year": 24}
 
-# Text columns with only two values -> label encoded to 0/1
-BINARY_COLS = ["gender", "Partner", "Dependents", "PhoneService",
-               "PaperlessBilling"]
+# Numeric columns that exist in one source only ("not applicable" in the other)
+ONE_SOURCE_NUMERIC = ["Age", "Usage_Frequency", "Support_Calls",
+                      "Payment_Delay", "Last_Interaction", "Monthly_Charges"]
+# Yes/No text columns (Telco only; "N/A" for Dataset 1 -> 0)
+YES_NO_COLS = ["Partner", "Dependents", "Phone_Service", "Online_Security",
+               "Tech_Support", "Streaming_TV", "Paperless_Billing"]
+# Text columns with 3+ values -> one-hot encoded, first category dropped
+MULTI_COLS = ["Internet_Service", "Payment_Method", "Subscription_Type"]
 
-# Text columns with three or more values -> one-hot encoded (drop_first=True)
-MULTI_COLS = ["MultipleLines", "InternetService", "OnlineSecurity",
-              "OnlineBackup", "DeviceProtection", "TechSupport",
-              "StreamingTV", "StreamingMovies", "Contract", "PaymentMethod"]
-
-NUMERIC_COLS = ["tenure", "MonthlyCharges", "TotalCharges"]
+# Regression: target tenure; these inputs would give the answer away
+REGRESSION_TARGET = "Tenure_Months"
+REGRESSION_LEAKS = ["Total_Spend", "Monthly_Charges"]  # Telco: spend ≈ tenure x monthly
 
 
 # ---------------------------------------------------------------------------
-# Step 1 - load and clean
+# Step 1 - load, restore headers and Churn
 # ---------------------------------------------------------------------------
 @lru_cache(maxsize=1)
 def _read_combined() -> pd.DataFrame:
@@ -99,49 +93,202 @@ def _read_combined() -> pd.DataFrame:
 
 
 def load_combined() -> pd.DataFrame:
-    """Read the combined SSMS export (512,250 rows x 26 columns) with headers.
+    """The combined SSMS export (512,250 rows x 26 columns) with its headers.
 
-    'NULL' (numeric columns) and 'N/A' (text columns) are the two markers
-    the export uses for "this source has no such attribute"; both become NaN.
-    Customer_ID stays text: Telco IDs look like '7590-VHVEG'.
+    'NULL' (numeric columns) and 'N/A' (text columns) are the two markers the
+    export uses for "this source has no such attribute"; both become NaN.
     The file is read once per session and a copy is returned each time.
     """
     return _read_combined().copy()
 
 
-def load_raw() -> pd.DataFrame:
-    """The Telco customers from the combined dataset, in the original layout
-    (7,043 rows x 21 columns), so all notebooks work unchanged.
+def _source_churn() -> pd.DataFrame:
+    """Churn of every customer, taken from the three source files.
 
-    1. Take the Telco rows of the combined file, in StagingID order (the
-       same order as the source file, which keeps the train/test split
-       identical).
-    2. Rename the staging columns back to the Telco names and turn
-       Senior_Citizen 'Yes'/'No' back into 1/0.
-    3. Add the columns the export cannot provide (RESTORED_FROM_SOURCE)
-       from the Telco source file, matched on customerID (one-to-one).
+    Key = (Source_File, Customer_ID). Customer_ID alone is not unique: the
+    training and testing files of Dataset 1 reuse 62,995 of the same IDs.
     """
-    comb = load_combined()
-    telco = (comb[comb["Source_Dataset"] == TELCO_SOURCE]
-             .sort_values("StagingID")
-             .rename(columns=TELCO_RENAME)[list(TELCO_RENAME.values())])
-    telco["SeniorCitizen"] = (telco["SeniorCitizen"] == "Yes").astype(int)
-    telco["tenure"] = telco["tenure"].astype(int)  # read as float: column has NULLs
-    source = pd.read_csv(TELCO_PATH)
-    df = telco.merge(source[["customerID"] + RESTORED_FROM_SOURCE],
-                     on="customerID", how="left", validate="one_to_one")
-    if df[RESTORED_FROM_SOURCE].isna().any().any():
-        raise ValueError("Some Telco customers were not found in the source file")
-    return df[source.columns].reset_index(drop=True)
+    telco = pd.read_csv(TELCO_PATH, usecols=["customerID", "Churn"])
+    parts = [pd.DataFrame({"Source_File": TELCO_FILE,
+                           "Customer_ID": telco["customerID"],
+                           "Churn": (telco["Churn"] == "Yes").astype(int)})]
+    for name, path in MASTER_PATHS.items():
+        src = pd.read_csv(path, usecols=["CustomerID", "Churn"]).dropna(how="all")
+        parts.append(pd.DataFrame({"Source_File": name,
+                                   "Customer_ID": src["CustomerID"].astype(int).astype(str),
+                                   "Churn": src["Churn"].astype(int)}))
+    return pd.concat(parts, ignore_index=True)
+
+
+@lru_cache(maxsize=1)
+def _load_all() -> pd.DataFrame:
+    comb = _read_combined()
+    df = comb[comb["Customer_ID"].notna()].drop(columns="Churn")  # 1 empty row
+    df = df.merge(_source_churn(), on=["Source_File", "Customer_ID"],
+                  how="left", validate="one_to_one")
+    if df["Churn"].isna().any():
+        raise ValueError("Some customers were not found in their source file")
+    df["Source"] = df["Source_File"].map(SOURCE_NAMES)
+    df["Contract_Months"] = df["Contract_Type"].map(CONTRACT_MONTHS)
+    # 11 Telco customers with tenure 0 have no Total_Spend: not billed yet -> 0
+    df.loc[df["Total_Spend"].isna() & (df["Tenure_Months"] == 0), "Total_Spend"] = 0.0
+    df["Tenure_Months"] = df["Tenure_Months"].astype(int)
+    return df.sort_values("StagingID").reset_index(drop=True)
+
+
+def load_all() -> pd.DataFrame:
+    """All 512,249 non-empty records, cleaned, with readable values.
+
+    - the completely empty row of the training file is dropped,
+    - Churn (NULL in the export) is restored from the source files (1 = churned),
+    - Source: short name of the source file,
+    - Contract_Months: both sources' contract names converted to months,
+    - Total_Spend of the 11 not-yet-billed Telco customers set to 0.
+    """
+    return _load_all().copy()
+
+
+def get_sources() -> pd.Series:
+    """Source of every record, indexed like the X / y returned below."""
+    return load_all()["Source"]
+
+
+# ---------------------------------------------------------------------------
+# Step 2 - encode (26 numeric features)
+# ---------------------------------------------------------------------------
+def encode(df: pd.DataFrame) -> pd.DataFrame:
+    """Turn the cleaned records into numeric features.
+
+    - is_telco: 1 for Telco rows, so models know which source a row is from
+    - Gender (Male = 1), Senior_Citizen (Yes = 1)
+    - Contract_Months, Tenure_Months, Total_Spend (both sources)
+    - numeric columns of one source only: filled with the median of the
+      source that has them (they are "not applicable", not unknown; is_telco
+      tells the model which rows were filled)
+    - Yes/No columns (Telco only): Yes = 1, No / not applicable = 0
+    - 3+ value columns: one-hot, first category dropped; rows of the other
+      source get 0 in every column of the group
+    """
+    X = pd.DataFrame(index=df.index)
+    X["is_telco"] = (df["Source_Dataset"] == TELCO_SOURCE).astype(int)
+    X["Gender"] = (df["Gender"] == "Male").astype(int)
+    X["Senior_Citizen"] = (df["Senior_Citizen"] == "Yes").astype(int)
+    for col in ["Contract_Months", "Tenure_Months", "Total_Spend"]:
+        X[col] = df[col].astype(float)
+    for col in ONE_SOURCE_NUMERIC:
+        X[col] = df[col].fillna(df[col].median())
+    for col in YES_NO_COLS:
+        X[col] = (df[col] == "Yes").astype(int)
+    for col in MULTI_COLS:
+        dummies = pd.get_dummies(df[col], prefix=col, dtype=int)
+        X = X.join(dummies.drop(columns=dummies.columns[0]))
+    return X
+
+
+# ---------------------------------------------------------------------------
+# Step 3 - split and normalise (one function per task)
+# ---------------------------------------------------------------------------
+def _scale(X_train, X_test):
+    """StandardScaler fitted on the training set only (no leakage)."""
+    scaler = StandardScaler().fit(X_train)
+    X_train_s = pd.DataFrame(scaler.transform(X_train),
+                             columns=X_train.columns, index=X_train.index)
+    X_test_s = pd.DataFrame(scaler.transform(X_test),
+                            columns=X_test.columns, index=X_test.index)
+    return X_train_s, X_test_s, scaler
+
+
+def get_classification_data(scale: bool = True):
+    """Target = Churn (binary: 1 = churned) on all 512,249 records.
+
+    80/20 split, stratified by source AND churn, so the test set has the same
+    mix of sources and churn rates as the training set.
+    scale=True  -> distance/margin models (SVM, KNN, Naive Bayes, ...)
+    scale=False -> tree models (Decision Tree, Random Forest)
+    Returns X_train, X_test, y_train, y_test.
+    """
+    df = load_all()
+    X, y = encode(df), df["Churn"]
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=TEST_SIZE, random_state=RANDOM_STATE,
+        stratify=df["Source"] + "|" + y.astype(str))
+    if scale:
+        X_train, X_test, _ = _scale(X_train, X_test)
+    return X_train, X_test, y_train, y_test
+
+
+def get_regression_data(scale: bool = True):
+    """Target = Tenure_Months (months the customer has stayed), all records.
+
+    Total_Spend and Monthly_Charges are removed from the inputs: for Telco,
+    Total_Spend is almost exactly tenure x Monthly_Charges, so keeping them
+    would leak the answer. Churn is not an input (it is the classification
+    target). The target is NOT scaled, so RMSE and MAE stay in months.
+    Split stratified by source. Returns X_train, X_test, y_train, y_test.
+    """
+    df = load_all()
+    X = encode(df).drop(columns=[REGRESSION_TARGET] + REGRESSION_LEAKS)
+    y = df[REGRESSION_TARGET]
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=TEST_SIZE, random_state=RANDOM_STATE,
+        stratify=df["Source"])
+    if scale:
+        X_train, X_test, _ = _scale(X_train, X_test)
+    return X_train, X_test, y_train, y_test
+
+
+def get_clustering_data():
+    """All 26 features of all 512,249 records, scaled. No split.
+
+    Churn is returned separately so you can compute the churn rate of each
+    cluster AFTER clustering (it must not be used to build the clusters).
+    Returns X_scaled (DataFrame), churn (Series), records (load_all(): the
+    readable values, for choosing features and profiling clusters).
+    """
+    df = load_all()
+    X = encode(df)
+    X_scaled = pd.DataFrame(StandardScaler().fit_transform(X),
+                            columns=X.columns, index=X.index)
+    return X_scaled, df["Churn"], df
+
+
+def sample_rows(X, y=None, n: int = 20_000, random_state: int = RANDOM_STATE):
+    """A stratified random sample of n rows (same source mix, and the same
+    churn rate per source when y is the Churn label).
+
+    For algorithms that cannot train on 400,000+ rows (kernel SVM, SVR,
+    Agglomerative clustering). Returns X_sample (and y_sample if y is given).
+    """
+    strata = get_sources().loc[X.index]
+    if y is not None and pd.Series(y).nunique() == 2:
+        strata = strata + "|" + pd.Series(y, index=X.index).astype(str)
+    idx, _ = train_test_split(X.index, train_size=n, stratify=strata,
+                              random_state=random_state)
+    idx = X.index[X.index.isin(idx)]  # keep the original row order
+    return (X.loc[idx], y.loc[idx]) if y is not None else X.loc[idx]
+
+
+# ---------------------------------------------------------------------------
+# Checks: the export against the source files, and the four spec checks
+# ---------------------------------------------------------------------------
+# Combined (staging) name -> original Telco name, used by validate_combined()
+TELCO_RENAME = {
+    "Customer_ID": "customerID", "Gender": "gender",
+    "Senior_Citizen": "SeniorCitizen", "Partner": "Partner",
+    "Dependents": "Dependents", "Tenure_Months": "tenure",
+    "Phone_Service": "PhoneService", "Internet_Service": "InternetService",
+    "Online_Security": "OnlineSecurity", "Tech_Support": "TechSupport",
+    "Streaming_TV": "StreamingTV", "Contract_Type": "Contract",
+    "Paperless_Billing": "PaperlessBilling", "Payment_Method": "PaymentMethod",
+    "Monthly_Charges": "MonthlyCharges", "Total_Spend": "TotalCharges"}
 
 
 def validate_combined() -> pd.DataFrame:
     """Check the combined export against the three source files.
 
-    Every row is matched back to its source row on (Source_File, Customer_ID):
-    Customer_ID alone is not a key, because the training and testing files
-    of Dataset 1 reuse 62,995 of the same IDs. Prints one line per check and
-    returns a small table of rows per source.
+    Every row is matched back to its source row on (Source_File, Customer_ID)
+    and every exported value is compared. Prints one line per check and
+    returns the number of rows per source.
     """
     comb = load_combined()
     print(f"Combined file: {comb.shape[0]:,} rows x {comb.shape[1]} columns")
@@ -149,11 +296,10 @@ def validate_combined() -> pd.DataFrame:
           f"(Source_File, Customer_ID) unique: "
           f"{not comb.duplicated(['Source_File', 'Customer_ID']).any()}")
     print(f"Churn non-NULL rows: {comb['Churn'].notna().sum()} "
-          f"(target missing in the export -> restored from the source file)")
+          f"(target missing in the export -> restored from the source files)")
     empty = comb["Customer_ID"].isna()
     print(f"Completely empty rows (also empty in the training file): {empty.sum()}")
 
-    # Telco: compare every exported column with the source file
     src = pd.read_csv(TELCO_PATH)
     src["TotalCharges"] = pd.to_numeric(src["TotalCharges"].str.strip()
                                         .replace("", np.nan))
@@ -162,12 +308,11 @@ def validate_combined() -> pd.DataFrame:
     m = tel.merge(src, on="customerID", suffixes=("", "_src"))
     bad = {c: int((m[c].fillna(-1) != m[c + "_src"].fillna(-1)).sum())
            for c in TELCO_RENAME.values() if c != "customerID"}
-    print(f"Telco rows matched to source: {len(m)} of {len(src)}; "
+    print(f"{TELCO_FILE}: {len(m):,} of {len(src):,} rows matched; "
           f"mismatching values: {sum(bad.values())}")
-    print(f"Telco source columns missing from the export: "
+    print(f"   Telco columns not carried into the staging table: "
           f"{[c for c in src.columns if c not in tel.columns]}")
 
-    # Dataset 1: training + testing files
     pairs = {"Age": "Age", "Tenure_Months": "Tenure",
              "Usage_Frequency": "Usage Frequency",
              "Support_Calls": "Support Calls", "Payment_Delay": "Payment Delay",
@@ -186,142 +331,32 @@ def validate_combined() -> pd.DataFrame:
     return comb.groupby(["Source_Dataset", "Source_File"]).size().to_frame("rows")
 
 
-def clean(df: pd.DataFrame) -> pd.DataFrame:
-    """Fix missing values and data types.
-
-    TotalCharges is missing for 11 customers. All 11 have tenure = 0 and
-    have not been billed yet, so the correct value is 0 (not the mean, and
-    the rows should not be dropped).
-    """
-    df = df.copy()
-    df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
-    df["TotalCharges"] = df["TotalCharges"].fillna(0.0)
-    df = df.drop(columns=["customerID"])  # identifier, no predictive meaning
-    return df
-
-
-# ---------------------------------------------------------------------------
-# Step 2 - encode categorical attributes
-# ---------------------------------------------------------------------------
-def encode(df: pd.DataFrame) -> pd.DataFrame:
-    """Turn every text column into numbers.
-
-    - Churn (target): Yes -> 1, No -> 0
-    - gender: Male -> 1, Female -> 0
-    - other Yes/No columns: Yes -> 1, No -> 0
-    - columns with 3+ values: one-hot encoding with drop_first=True
-    SeniorCitizen is already 0/1 in the file.
-    """
-    df = df.copy()
-    df["Churn"] = (df["Churn"] == "Yes").astype(int)
-    df["gender"] = (df["gender"] == "Male").astype(int)
-    for col in BINARY_COLS:
-        if col != "gender":
-            df[col] = (df[col] == "Yes").astype(int)
-    df = pd.get_dummies(df, columns=MULTI_COLS, drop_first=True, dtype=int)
-    return df
-
-
-def get_clean_encoded() -> pd.DataFrame:
-    """Load + clean + encode. 7,043 rows, all numeric, Churn included."""
-    return encode(clean(load_raw()))
-
-
-# ---------------------------------------------------------------------------
-# Step 3 - split and normalise (one function per task)
-# ---------------------------------------------------------------------------
-def _scale(X_train, X_test):
-    """StandardScaler fitted on the training set only (no leakage)."""
-    scaler = StandardScaler().fit(X_train)
-    X_train_s = pd.DataFrame(scaler.transform(X_train),
-                             columns=X_train.columns, index=X_train.index)
-    X_test_s = pd.DataFrame(scaler.transform(X_test),
-                            columns=X_test.columns, index=X_test.index)
-    return X_train_s, X_test_s, scaler
-
-
-def get_classification_data(scale: bool = True):
-    """Target = Churn (binary: 1 = churned). 80/20 stratified split.
-
-    scale=True  -> for KNN, SVM, Logistic Regression, MLP, Naive Bayes
-    scale=False -> tree models (Decision Tree, Random Forest, Gradient Boosting)
-    Returns X_train, X_test, y_train, y_test.
-    """
-    df = get_clean_encoded()
-    X = df.drop(columns=["Churn"])
-    y = df["Churn"]
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=TEST_SIZE, stratify=y, random_state=RANDOM_STATE)
-    if scale:
-        X_train, X_test, _ = _scale(X_train, X_test)
-    return X_train, X_test, y_train, y_test
-
-
-def get_regression_data(scale: bool = True):
-    """Target = tenure (months the customer has stayed with the company).
-
-    TotalCharges is removed from the inputs because it is almost exactly
-    tenure x MonthlyCharges (correlation 0.9996), so keeping it would leak
-    the answer. Churn is removed because it is the classification target.
-    The target is NOT scaled, so RMSE and MAE stay in months.
-    Returns X_train, X_test, y_train, y_test.
-    """
-    df = get_clean_encoded()
-    X = df.drop(columns=["tenure", "TotalCharges", "Churn"])
-    y = df["tenure"]
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=TEST_SIZE, random_state=RANDOM_STATE)
-    if scale:
-        X_train, X_test, _ = _scale(X_train, X_test)
-    return X_train, X_test, y_train, y_test
-
-
-def get_clustering_data():
-    """All features except Churn, scaled on the full data set.
-
-    Clustering is unsupervised, so there is no train/test split. Churn is
-    returned separately so you can compute the churn rate of each cluster
-    AFTER clustering (it must not be used to build the clusters).
-    Returns X_scaled (DataFrame), churn (Series), raw (cleaned, unencoded
-    DataFrame for profiling clusters with readable values).
-    """
-    raw = clean(load_raw())
-    df = encode(raw)
-    churn = df["Churn"]
-    X = df.drop(columns=["Churn"])
-    X_scaled = pd.DataFrame(StandardScaler().fit_transform(X),
-                            columns=X.columns, index=X.index)
-    return X_scaled, churn, raw
-
-
-# ---------------------------------------------------------------------------
-# Pre-processing summary (numbers for the Dataset section of the report)
-# ---------------------------------------------------------------------------
 def summary() -> None:
-    raw = load_raw()
-    missing = raw["TotalCharges"].isna()
-    blanks = int(missing.sum())
-    tenure_of_blanks = [int(t) for t in raw.loc[missing, "tenure"].unique()]
-    text_cols = [c for c in raw.columns
-                 if not pd.api.types.is_numeric_dtype(raw[c])
-                 and c not in ("customerID", "TotalCharges")]
-    enc = get_clean_encoded()
-    churn_share = enc["Churn"].value_counts(normalize=True).round(3)
-
-    print(f"Telco rows rebuilt from the combined file: {raw.shape}")
-    print(f"Missing values: TotalCharges is missing in {blanks} rows "
-          f"(tenure of those rows: {tenure_of_blanks}) -> filled with 0")
-    print(f"Categorical (text) columns: {len(text_cols)} -> {text_cols}")
-    print(f"Target Churn is binary, not multi-class. Share: "
-          f"No={churn_share[0]}, Yes={churn_share[1]} (imbalanced)")
-    print(f"Numeric ranges before scaling:")
-    print(clean(raw)[NUMERIC_COLS].describe().loc[["min", "max"]].round(2))
-    print(f"Encoded shape (incl. Churn): {enc.shape}")
-    Xtr, Xte, _, _ = get_classification_data()
-    print(f"Classification split: train={len(Xtr)}, test={len(Xte)}")
+    """The four pre-processing checks from the module spec, on all records."""
+    comb = load_combined()
+    df = load_all()
+    print(f"Records: {len(comb):,} in the export -> {len(df):,} used "
+          f"(1 completely empty row dropped)")
+    print("Rows per source:", df["Source"].value_counts()
+          .reindex(SOURCE_ORDER).to_dict())
+    print("1) Missing values: Churn NULL in every exported row -> restored "
+          "from the source files; Total_Spend missing for 11 Telco customers "
+          "with tenure 0 -> 0; columns of one source only -> 'not applicable' "
+          "(median / 0, plus the is_telco flag)")
+    rates = df.groupby("Source")["Churn"].mean().reindex(SOURCE_ORDER).round(3)
+    print(f"2) Churn is binary, not multi-class. Overall churn rate "
+          f"{df['Churn'].mean():.3f}; per source: {rates.to_dict()}")
+    print(f"3) Categorical attributes: Gender, Senior_Citizen, Contract_Type, "
+          f"{', '.join(YES_NO_COLS + MULTI_COLS)}")
+    print("4) Numeric ranges before scaling:")
+    num = ["Tenure_Months", "Total_Spend", "Contract_Months"] + ONE_SOURCE_NUMERIC
+    print(df[num].describe().loc[["min", "max"]].round(2).to_string())
+    X = encode(df)
+    print(f"Encoded features: {X.shape[1]}")
+    Xtr, Xte, _, _ = get_classification_data(scale=False)
+    print(f"Classification split: train={len(Xtr):,}, test={len(Xte):,}")
 
 
 if __name__ == "__main__":
     print(validate_combined(), end="\n\n")
     summary()
-

@@ -1,7 +1,7 @@
 trial,task,algorithm,params,result,note
-1,Clustering,K-Means + Agglomerative,"all 30 features, k=2..6",best silhouette=0.335 at k=2,k=2 just separates customers without internet
-2,Clustering,K-Means,"4 features, k=2..10, n_init=10","best k=3, silhouette=0.400",k chosen by silhouette; elbow checked visually
-3,Clustering,K-Means,k=3,"silhouette=0.400, DB=0.883",final K-Means model
-4,Clustering,Agglomerative,"ward, 1,000 sample",dendrogram,shows how many large groups exist
-5,Clustering,Agglomerative,"single/complete/average/ward, k=2..6",see tables,compare silhouette AND whether a cluster is tiny
-6,Clustering,Agglomerative,"linkage=average, k=3","silhouette=0.389, DB=0.888",best linkage without tiny clusters
+1,Clustering,K-Means,"all 26 features, k=2..6",best silhouette=0.848 at k=2,k=2 just separates the two sources
+2,Clustering,K-Means,"3 features, k=2..8, n_init=5","best k=3, silhouette=0.350",k chosen by silhouette; elbow checked visually
+3,Clustering,K-Means,"k=3, all records","silhouette=0.350, DB=0.945",final K-Means model
+4,Clustering,Agglomerative,"ward, 1,000 customers",dendrogram,shows how many large groups exist
+5,Clustering,Agglomerative,"single/complete/average/ward, k=2..6, 10,000 sample",see tables,compare silhouette AND whether a cluster is tiny
+6,Clustering,Agglomerative,"linkage=ward, k=2, sample + nearest centre","silhouette=0.343, DB=1.238","best linkage without tiny clusters, extended to all records"

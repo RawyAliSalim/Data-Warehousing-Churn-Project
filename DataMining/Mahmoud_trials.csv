@@ -1,6 +1,6 @@
 trial,task,algorithm,params,result,note
-1,Classification,Decision Tree,default (no depth limit),"train=0.998, test=0.732, F1=0.485","Overfits: almost 100% on train, much lower on test"
-2,Classification,Decision Tree,max_depth=5,"train=0.802, test=0.794, F1=0.582",Limiting depth closes the train/test gap
-3,Classification,Decision Tree,"GridSearch best {'criterion': 'gini', 'max_depth': 6, 'min_samples_leaf': 50}, balanced","CV F1=0.624, test F1=0.632",Tuned on F1 with balanced class weights
-4,Classification,Random Forest,default (100 trees),"train=0.998, test=0.784, F1=0.542","Fits train almost perfectly, but test is more stable than a single deep tree"
-5,Classification,Random Forest,"GridSearch best {'max_depth': 10, 'min_samples_leaf': 10, 'n_estimators': 100}, balanced","CV F1=0.635, test F1=0.633",Tuned on F1 with balanced class weights
+1,Classification,Decision Tree,default (no depth limit),"train=1.000, test=0.882, F1=0.892, leaves=31915",very deep tree; compare train and test
+2,Classification,Decision Tree,max_depth=5,"train=0.916, test=0.917, F1=0.927","a small, readable tree"
+3,Classification,Decision Tree,"GridSearch best {'class_weight': None, 'criterion': 'entropy', 'max_depth': 12, 'min_samples_leaf': 20}","CV F1=0.940, test F1=0.943","tuned on a 50,000 sample, refit on all training records"
+4,Classification,Random Forest,default (100 trees),"train=1.000, test=0.934, F1=0.943",compare with the single default tree
+5,Classification,Random Forest,"GridSearch best {'class_weight': None, 'max_depth': 20, 'min_samples_leaf': 1}","CV F1=0.940, test F1=0.943","tuned on a 50,000 sample, refit on all training records"
