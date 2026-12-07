@@ -1,10 +1,11 @@
 trial,task,algorithm,params,result,note
-1,Frequent patterns,Apriori,min_support=0.2,149 itemsets in 0.01s,level-wise candidates
-2,Frequent patterns,FP-Growth,min_support=0.2,149 itemsets in 0.11s,same itemsets as Apriori: True
-3,Frequent patterns,Apriori,min_support=0.1,1085 itemsets in 0.05s,level-wise candidates
-4,Frequent patterns,FP-Growth,min_support=0.1,1085 itemsets in 0.21s,same itemsets as Apriori: True
-5,Frequent patterns,Apriori,min_support=0.05,6207 itemsets in 0.26s,level-wise candidates
-6,Frequent patterns,FP-Growth,min_support=0.05,6207 itemsets in 0.41s,same itemsets as Apriori: True
-7,Frequent patterns,Apriori,min_support=0.03,17857 itemsets in 0.81s,level-wise candidates
-8,Frequent patterns,FP-Growth,min_support=0.03,17857 itemsets in 0.79s,same itemsets as Apriori: True
-9,Frequent patterns,FP-Growth + rules,"min_support=0.05, min_conf=0.5",54520 rules; 41 non-redundant -> Churn=Yes,final setting
+1,Frequent patterns,Apriori,min_support=0.2,129 itemsets in 1.1s,level-wise candidates
+2,Frequent patterns,FP-Growth,min_support=0.2,129 itemsets in 5.2s,same itemsets as Apriori: True
+3,Frequent patterns,Apriori,min_support=0.1,826 itemsets in 3.7s,level-wise candidates
+4,Frequent patterns,FP-Growth,min_support=0.1,826 itemsets in 6.5s,same itemsets as Apriori: True
+5,Frequent patterns,Apriori,min_support=0.05,3934 itemsets in 11.7s,level-wise candidates
+6,Frequent patterns,FP-Growth,min_support=0.05,3934 itemsets in 8.6s,same itemsets as Apriori: True
+7,Frequent patterns,Apriori,min_support=0.03,10694 itemsets in 24.8s,level-wise candidates
+8,Frequent patterns,FP-Growth,min_support=0.03,10694 itemsets in 10.3s,same itemsets as Apriori: True
+9,Frequent patterns,FP-Growth + rules,"all records, min_support=0.05, min_conf=0.6",4639 rules; 50 non-redundant -> Churn=Yes,final setting
+10,Frequent patterns,FP-Growth + rules,"Telco only, min_support=0.05, min_conf=0.5","5200 itemsets, 45 non-redundant -> Churn=Yes in 1.5s",Telco patterns are invisible on all records
