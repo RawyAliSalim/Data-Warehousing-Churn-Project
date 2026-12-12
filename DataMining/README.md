@@ -22,19 +22,19 @@ The TA's minimum is **one algorithm per student and five algorithms for the grou
 
 | Member | Category | Algorithm 1 | Algorithm 2 | Notebook |
 |---|---|---|---|---|
-| **Mahmoud Maged** | Classification (Churn) | Decision Tree | Random Forest | `Mahmoud_DM.ipynb` |
+| **Mahmoud Maged** | Classification (Churn) | Decision Tree | K-Nearest Neighbours (KNN) | `Mahmoud_DM.ipynb` |
 | **Mohamed Essam** | Classification (Churn) | Support Vector Machine (SVM) | Gaussian Naive Bayes | `Mohamed_DM.ipynb` |
 | **Khaled Waleed** | Regression (tenure) | Linear Regression | Support Vector Regression (SVR) | `Khaled_DM.ipynb` |
 | **Rawy Ali Salim** | Clustering | K-Means | Agglomerative (AGNES) | `Rawy_DM.ipynb` |
-| _to be assigned_ | Frequent pattern mining | Apriori | FP-Growth | `FrequentPatterns_DM.ipynb` |
+| **Khaled Waleed** | Frequent pattern mining | Apriori | (one algorithm is required) | `FrequentPatterns_DM.ipynb` |
 
-Status: Mahmoud, Rawy and the frequent-pattern notebook are run on all records (the frequent-pattern critical analysis is still to be written by its owner). Mohamed and Khaled follow their PDF guides in `Docs/DM_Guides/`.
+Status: all notebooks are run on all records, with comparisons, plots, trial logs and a critical analysis. Only algorithms taught in the labs and lectures are used (Random Forest, FP-Growth and Ward linkage were replaced).
 
 Don't use an algorithm that belongs to another member.
 
 ### Algorithms that cannot train on 400,000+ records
 
-Kernel SVM, SVR and Agglomerative clustering compare every pair of records, so their cost grows with the square of the number of records (Agglomerative on all records would need about 1 TB of memory). They are trained on a **stratified sample** (`sample_rows()`, same source mix and churn rate) and **evaluated on all test records** (all records for clustering: every customer joins the nearest cluster centre). Decision Tree, Random Forest, Naive Bayes, Linear Regression, K-Means, Apriori and FP-Growth use all records. Grid searches for the forest and tree run on a 50,000-record sample and the best settings are refit on all 409,799 training records.
+Kernel SVM, SVR and Agglomerative clustering compare every pair of records, so their cost grows with the square of the number of records (Agglomerative on all records would need about 1 TB of memory). They are trained on a **stratified sample** (`sample_rows()`, same source mix and churn rate) and **evaluated on all test records** (all records for clustering: every customer joins the nearest cluster centre). Decision Tree, KNN, Naive Bayes, Linear Regression, K-Means and Apriori use all records. Grid searches for the tree and KNN run on a 50,000-record sample and the best settings are refit on all 409,799 training records.
 
 ## Files in this folder
 
@@ -43,7 +43,7 @@ Kernel SVM, SVR and Agglomerative clustering compare every pair of records, so t
 | `preprocessing.py` | Shared loading, Churn restore, encoding, split and scaling. **Everyone imports it.** | Agree with the group before changing anything |
 | `evaluation.py` | Shared metric functions (overall and per source) | Same as above |
 | `Data_Preparation.ipynb` | Group part: headers, validation, Churn restore, encoding of two sources, the four pre-processing checks | Group |
-| `FrequentPatterns_DM.ipynb` | Apriori vs FP-Growth (association rules) | Its owner |
+| `FrequentPatterns_DM.ipynb` | Apriori (association rules) | Its owner |
 | `Template_DM.ipynb` | Starter notebook (one category, two algorithms) | Nobody (copy it) |
 | `YourName_DM.ipynb` | Your own work | Only you |
 | `requirements.txt` | Python libraries | |

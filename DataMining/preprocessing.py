@@ -204,7 +204,7 @@ def get_classification_data(scale: bool = True):
     80/20 split, stratified by source AND churn, so the test set has the same
     mix of sources and churn rates as the training set.
     scale=True  -> distance/margin models (SVM, KNN, Naive Bayes, ...)
-    scale=False -> tree models (Decision Tree, Random Forest)
+    scale=False -> tree models (Decision Tree); KNN scales inside its own pipeline
     Returns X_train, X_test, y_train, y_test.
     """
     df = load_all()

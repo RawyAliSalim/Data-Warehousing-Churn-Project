@@ -2,5 +2,6 @@ trial,task,algorithm,params,result,note
 1,Classification,Decision Tree,default (no depth limit),"train=1.000, test=0.882, F1=0.892, leaves=31915",very deep tree; compare train and test
 2,Classification,Decision Tree,max_depth=5,"train=0.916, test=0.917, F1=0.927","a small, readable tree"
 3,Classification,Decision Tree,"GridSearch best {'class_weight': None, 'criterion': 'entropy', 'max_depth': 12, 'min_samples_leaf': 20}","CV F1=0.940, test F1=0.943","tuned on a 50,000 sample, refit on all training records"
-4,Classification,Random Forest,default (100 trees),"train=1.000, test=0.934, F1=0.943",compare with the single default tree
-5,Classification,Random Forest,"GridSearch best {'class_weight': None, 'max_depth': 20, 'min_samples_leaf': 1}","CV F1=0.940, test F1=0.943","tuned on a 50,000 sample, refit on all training records"
+4,Classification,KNN,"default (k=5, uniform votes), scaled, all training records","train=0.903, test=0.883, F1=0.893",compare with the single default tree
+5,Classification,KNN,"GridSearch best {'n_neighbors': 5, 'weights': 'uniform'}","CV F1=0.867, test F1=0.893","tuned on a 50,000 sample, refit on all training records"
+6,Classification,KNN,"tuned settings {'n_neighbors': 5, 'weights': 'uniform'}, NO scaling",test F1=0.849 vs 0.893 with scaling,Telco F1 0.505 without vs 0.509 with scaling
